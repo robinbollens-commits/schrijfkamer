@@ -495,6 +495,8 @@ body.focus .bannerwrap{display:none}
 .ckitem{display:grid;gap:6px;padding:14px}
 .ckitem q{font-family:var(--f-ms);font-size:16px;font-style:italic;color:var(--muted);quotes:"“" "”"}
 .ckitem .src{font-size:12.5px;color:var(--faint)}
+.cknotes{padding:12px 14px}.cknotes summary{cursor:pointer}
+.cknote{display:grid;gap:4px;margin-bottom:10px}.cknote textarea{font-size:14.5px}
 .tcfix{font-family:var(--f-ms);font-size:16.5px;line-height:1.5}
 .tcfix del{color:var(--bad);text-decoration-thickness:1.5px}
 .tcfix ins{color:var(--ok);text-decoration:none;border-bottom:1.5px solid currentColor}
@@ -3045,9 +3047,43 @@ function openCheck(){
     <p class="muted">Claude vergelijkt hoofdstuk ${n}${c.title?` (${esc(c.title)})`:''} met je personages, je wereld, je synopsis en de eerdere hoofdstukken, en meldt wat elkaar tegenspreekt. Aan je tekst verandert niets.</p>
     <div class="row"><button class="btn primary" data-act="checkGo" id="ckGo" ${c.words?'':'disabled'}>Controleer hoofdstuk ${n}</button><button class="btn" data-act="checkStop" id="ckStop" hidden>Stop</button>
       <span class="muted" id="ckStatus" role="status">${c.words?'':'Dit hoofdstuk heeft nog geen tekst.'}</span></div>
+    <div id="ckNotes"></div>
     <div id="ckOut" style="display:grid;gap:14px"></div>`,'wide');
-  renderCheck();
+  renderCheck(); renderCkNotes();
 }
+/* Opmerkingen van de schrijver voor de consistentiecheck: horen bij het boek en gaan mee in elke volgende controle,
+   zodat bewuste wijzigingen (een personage dat anders is dan op de kaart, een aangepast eerder hoofdstuk) geen alarm meer geven. */
+const ckNotes=()=>{ const b=book(); return b?(b.checkNotes=Array.isArray(b.checkNotes)?b.checkNotes:[]):[]; };
+function renderCkNotes(open){
+  const box=$('#ckNotes'); if(!box) return;
+  const list=ckNotes(), chName=id=>{ const i=S.chapters.findIndex(x=>x.id===id); return i<0?'':`hoofdstuk ${i+1}`; };
+  box.innerHTML=`<details class="panel cknotes" ${open||list.length?'open':''}>
+    <summary><b>Jouw opmerkingen voor de controle</b>${list.length?` <span class="faint">(${list.length})</span>`:''}</summary>
+    <p class="muted" style="font-size:13.5px;margin:6px 0 10px">Schrijf hier wat Claude moet weten, bijvoorbeeld wat je bewust hebt veranderd of welke oudere versie niet meer geldt. Ze gelden voor alle hoofdstukken van dit boek en gaan voor op je kaarten, je synopsis en eerdere hoofdstukken.</p>
+    ${list.map(n=>`<div class="cknote">
+      <textarea class="grow" rows="2" data-cknote="${esc(n.id)}" aria-label="Opmerking voor de controle" placeholder="Bijvoorbeeld: Kaelen heeft nu bruine ogen; de oude personagekaart klopt niet meer.">${esc(n.text)}</textarea>
+      <div class="row">${n.chapterId&&chName(n.chapterId)?`<span class="faint" style="font-size:12.5px">Geschreven bij ${chName(n.chapterId)}</span>`:''}<span class="spacer"></span><button class="btn ghost sm" data-act="ckNoteDel" data-id="${esc(n.id)}" data-confirm="Zeker?">Verwijder</button></div>
+    </div>`).join('')}
+    <button class="btn sm" data-act="ckNoteAdd">+ Opmerking</button>
+  </details>`;
+  box.querySelectorAll('textarea.grow').forEach(grow);
+}
+function addCkNote(text,chapterId){
+  const b=book(); if(!b) return;
+  const n={id:newId(),text:text||'',chapterId:chapterId||'',created:Date.now()};
+  ckNotes().push(n); saveBook(b,0); renderCkNotes(true);
+  const t=document.querySelector(`[data-cknote="${CSS.escape(n.id)}"]`);
+  if(t){ t.focus(); t.setSelectionRange(t.value.length,t.value.length); t.scrollIntoView({block:'nearest'}); }
+}
+function delCkNote(id){
+  const b=book(); if(!b) return;
+  b.checkNotes=ckNotes().filter(n=>n.id!==id); saveBook(b,0); renderCkNotes(true);
+}
+$('#modal').addEventListener('input',e=>{
+  const id=e.target.dataset&&e.target.dataset.cknote; if(!id) return;
+  const n=ckNotes().find(x=>x.id===id); if(!n) return;
+  n.text=e.target.value; grow(e.target); saveBook(book(),800);
+});
 function buildCheckPrompt(c){
   const chs=S.chapters, idx=chs.indexOf(c), L=[];
   L.push('Je bent een nauwgezette eindredacteur die de continuïteit van een roman bewaakt.',
@@ -3061,7 +3097,14 @@ function buildCheckPrompt(c){
   const t=String(c.text||'');
   L.push(`## Te controleren: hoofdstuk ${idx+1}${c.title?` (${c.title})`:''}`, c.synopsis?`Samenvatting volgens de schrijver: ${cut(c.synopsis,600)}`:'',
     t.length>90000?t.slice(0,90000)+'\n[… de rest van het hoofdstuk is weggelaten]':t,'');
+  const notes=ckNotes().map(n=>String(n.text||'').trim()).filter(Boolean);
+  if(notes.length){
+    L.push('## Opmerkingen van de schrijver (gaan voor op alles hierboven)');
+    notes.forEach(n=>L.push('- '+cut(n,800)));
+    L.push('');
+  }
   L.push('## Opdracht',
+    ...(notes.length?['De opmerkingen van de schrijver gaan voor. Wat daar als bewuste keuze, wijziging of verouderde versie staat, meld je niet als fout, ook al zeggen een personagekaart, de synopsis of een eerder hoofdstuk iets anders. Botst het hoofdstuk wel met een opmerking zelf, meld dat dan wel (bron: "jouw opmerking").']:[]),
     'Meld alleen echte tegenstrijdigheden en continuïteitsfouten: uiterlijk, leeftijd, namen, familie en relaties, wat een personage weet of wil, regels van de wereld, plaatsen, tijdlijn en data, en gebeurtenissen die botsen met eerdere hoofdstukken of met de synopsis.',
     'Meld geen stijl, smaak of schrijfadvies. Verzin geen problemen; als er niets botst, geef je een lege lijst. Een personage dat zich vergist of liegt is geen fout.',
     'Noteer daarnaast nieuwe vaste feiten over personages of de wereld die in dit hoofdstuk opduiken maar nog niet vastgelegd zijn, zodat de schrijver ze kan toevoegen. Hooguit vijf, alleen feiten die later belangrijk kunnen zijn.',
@@ -3111,7 +3154,7 @@ function renderCheck(){
       <p>${esc(x.probleem)}</p>
       ${x.bron?`<p class="src">Botst met: ${esc(x.bron)}</p>`:''}
       ${x.suggestie?`<p class="muted"><b>Mogelijke oplossing:</b> ${esc(x.suggestie)}</p>`:''}
-      <div class="row">${x.citaat?`<button class="btn sm" data-act="ckShow" data-i="${i}">Toon in tekst</button>`:''}<button class="btn ghost sm" data-act="ckHide" data-i="${i}">Negeer</button></div>
+      <div class="row">${x.citaat?`<button class="btn sm" data-act="ckShow" data-i="${i}">Toon in tekst</button>`:''}<button class="btn sm" data-act="ckNote" data-i="${i}" title="Leg uit waarom dit klopt of wat er veranderd is; volgende controles houden er rekening mee">Opmerking</button><button class="btn ghost sm" data-act="ckHide" data-i="${i}">Negeer</button></div>
     </article>`).join('')}</div>`
     :`<div class="empty"><strong>Geen tegenstrijdigheden gevonden</strong><span>${r.punten.length?'Je hebt alle punten genegeerd.':'Claude vond niets dat botst met wat je vastlegde.'}</span></div>`}
     ${r.nieuw.length?`<section class="panel"><h2>Nieuwe feiten in dit hoofdstuk<span class="aside">nog niet vastgelegd</span></h2><ul class="newfacts">${r.nieuw.map((f,i)=>{ const m=matchEntity(f.naam);
@@ -3733,6 +3776,12 @@ const ACTS={
   ckShow:d=>showQuote(Number(d.i)),
   ckHide:d=>{ const x=S.check.result?.punten[Number(d.i)]; if(x){ x.hidden=true; renderCheck(); } },
   ckAdd:d=>addFact(Number(d.i)),
+  ckNote:d=>{ const r=S.check.result, x=r?.punten[Number(d.i)]; if(!x) return;
+    const n=S.chapters.findIndex(c=>c.id===r.chapterId)+1;
+    x.hidden=true; renderCheck();
+    addCkNote(`Hoofdstuk ${n}${x.citaat?` (“${cut(x.citaat,120)}”)`:''}: de controle meldde “${cut(x.probleem,200).replace(/[.!?\s]+$/,'')}”. Mijn uitleg: `,r.chapterId); },
+  ckNoteAdd:()=>addCkNote('',S.check.result?.chapterId||S.sel.chapters),
+  ckNoteDel:(d,a)=>{ if(!armed(a)) return; delCkNote(d.id); },
   tcOpen:()=>openTc(),
   tcGo:()=>runTc(),
   tcStop:()=>S.tc.ctl?.abort(),
