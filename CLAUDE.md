@@ -5,7 +5,7 @@ Schrijfkamer is een app om boeken te plannen en te schrijven: manuscript per hoo
 - **Taal met de gebruiker:** altijd Nederlands. De UI is ook Nederlands.
 - **Toon:** Robin wil een adviseur, geen ja-knikker. Benoem fouten en risico's eerst, zonder loze lof, en geef zekerheid aan met [Certain], [Likely] of [Guessing].
 - **Repository:** `robinbollens-commits/schrijfkamer` (openbaar, nodig voor de auto-update).
-- **Huidige release:** 1.9.6. Account-sync via Firebase staat aan; er is een Android-app, en op iPhone/iPad werkt de webversie als app op het beginscherm.
+- **Huidige release:** 1.9.7. Account-sync via Firebase staat aan; er is een Android-app, en op iPhone/iPad werkt de webversie als app op het beginscherm.
 
 ## Stand van zaken
 
@@ -108,7 +108,7 @@ Schrijfkamer is een app om boeken te plannen en te schrijven: manuscript per hoo
 
 - Robin past eerdere stukken aan, en de check meldde dan dat het niet meer overeenkwam met de eerste versie, de kaarten of de synopsis.
 - `book.checkNotes` is een lijst `{id, text, chapterId, created}` per boek. Je bewerkt ze in het check-venster onder "Jouw opmerkingen voor de controle".
-- De knop "Opmerking" bij een punt verbergt dat punt en maakt een opmerking aan die al het hoofdstuk, het citaat en de melding bevat. Robin typt er alleen zijn uitleg achter.
+- Je voegt ze toe met "+ Opmerking". Een reactie op één punt komt sinds 1.9.7 niet meer in deze lijst; zie hieronder.
 - `buildCheckPrompt` zet de opmerkingen in een sectie die voorgaat op kaarten, synopsis en eerdere hoofdstukken. Botst het hoofdstuk met een opmerking zelf, dan wordt dat wel gemeld.
 - Getest met een nagebootst antwoord in de browser.
 
@@ -119,6 +119,22 @@ Schrijfkamer is een app om boeken te plannen en te schrijven: manuscript per hoo
 - Een punt krijgt de status `opgelost` of `nog`, met `statusMsg` en `checkedAt`. Opgeloste punten zakken naar onderen en worden gedimd.
 - "Alles opnieuw controleren" vraagt een tweede klik (`armed`), omdat het de hele lijst vervangt.
 - Getest met nagebootste antwoorden in de browser.
+
+**1.9.7: reacties per punt en markeringen in de tekst.**
+
+- **Reageer** (actie `ckNote`) opent bij het punt een tekstvak `data-ckreply`. De reactie staat in `punt.reply` in `chapter.ckLast`.
+  - Robin wilde dit niet in de boekbrede opmerkingen: die lijst zou te lang worden.
+  - "Kijk opnieuw na" stuurt de reactie mee. Claude weegt ze en laat het punt vallen als ze terecht is.
+  - Een volledige controle stuurt de reacties van de vorige lijst mee, en zet een reactie terug bij een punt met hetzelfde citaat.
+- **Markeringen:**
+  - Je selecteert tekst in `#ch-text`; dan verschijnt de knop "+ Opmerking" (`#hlpill`, `selectionchange` en `caretOffset`).
+  - Opslag in `chapter.marks = [{id, at, len, quote, note, done, created}]`.
+  - De kleur komt van een laag achter het transparante tekstvak (`.hlwrap` en `#ch-hl`). `hlRender` neemt de `MIRROR_PROPS` over, zodat de tekst precies op elkaar valt.
+  - `hlShift` laat de markeringen meeschuiven bij typen, via een diff op gelijk begin en einde. Typen net vóór of na een markering rekt ze niet op.
+  - Verandert de tekst op een andere manier, dan zoekt `hlFix` het citaat terug. Lukt dat niet, dan krijgt de markering `lost`.
+  - Een klik op een markering, of op een regel in "Opmerkingen in de tekst", opent het kaartje (`#hlpop`) met de opmerking, "Afgehandeld" en "Verwijder".
+  - Het kaartje staat buiten `#main` en telt mee in `isEditing`, zodat een uitgestelde `renderMain` het niet wist.
+- Getest in de browser: meeschuiven, verdwenen tekst, de uitlijning van de laag en het kaartje. Niet getest op een echte gsm of iPad.
 
 **Waarschuwingen:**
 

@@ -427,6 +427,25 @@ body.focus .bannerwrap{display:none}
 .scenes{margin-top:12px;font-size:14px}
 .scenes summary{cursor:pointer;color:var(--muted);font-weight:600;font-size:13px;padding:4px 0}
 .scl{list-style:none;margin:8px 0 10px;padding:0;display:grid;gap:6px}
+/* markeringen: een laag achter het tekstvak met dezelfde opmaak, waarin alleen de gemarkeerde stukken een kleur krijgen */
+.hlwrap{position:relative}
+.hlback{position:absolute;top:0;left:0;white-space:pre-wrap;overflow-wrap:break-word;color:transparent;pointer-events:none;z-index:0;overflow:hidden}
+.hlwrap textarea.prose{position:relative;z-index:1}
+.hlback mark{color:transparent;background:rgb(201 164 92 / .26);border-radius:3px;box-shadow:0 0 0 1px rgb(201 164 92 / .3)}
+.hlback mark.done{background:rgb(149 187 139 / .12);box-shadow:none}
+.hlback mark.on{background:rgb(201 164 92 / .5)}
+.marks{margin-top:10px;font-size:14px}
+.marks summary{cursor:pointer;color:var(--muted);font-weight:600;font-size:13px;padding:4px 0}
+.mkl{list-style:none;margin:8px 0 10px;padding:0;display:grid;gap:8px}
+.mk{display:grid;gap:3px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer}
+.mk:hover{border-color:var(--pencil)}
+.mk q{font-family:var(--f-ms);font-style:italic;color:var(--muted);font-size:15px}
+.mk .mkn{white-space:pre-wrap}
+.mk.done{opacity:.6}
+.hlpill{position:fixed;z-index:60;box-shadow:0 4px 14px rgb(0 0 0 / .4)}
+.hlpop{position:absolute;z-index:60;width:min(360px,calc(100vw - 24px));display:grid;gap:8px;padding:12px;box-shadow:0 10px 30px rgb(0 0 0 / .5)}
+.hlpop q{font-family:var(--f-ms);font-style:italic;color:var(--muted);font-size:15px;max-height:5.5em;overflow:auto}
+.hlpop textarea{font-size:14.5px;min-height:72px}
 .sc{display:grid;grid-template-columns:auto minmax(0,1fr) 140px 140px auto;gap:6px;align-items:center}
 .sc input[type=text],.sc select{padding:5px 8px;font-size:13.5px}
 .sc input[type=checkbox]{accent-color:var(--pencil);width:16px;height:16px}
@@ -496,6 +515,7 @@ body.focus .bannerwrap{display:none}
 .ckitem q{font-family:var(--f-ms);font-size:16px;font-style:italic;color:var(--muted);quotes:"“" "”"}
 .ckitem .src{font-size:12.5px;color:var(--faint)}
 .cknotes{padding:12px 14px}.cknotes summary{cursor:pointer}
+.ckreply{display:grid;gap:4px}.ckreply textarea{font-size:14.5px}
 .cknote{display:grid;gap:4px;margin-bottom:10px}.cknote textarea{font-size:14.5px}
 .tcfix{font-family:var(--f-ms);font-size:16.5px;line-height:1.5}
 .tcfix del{color:var(--bad);text-decoration-thickness:1.5px}
@@ -1053,7 +1073,7 @@ async function boot(){
 }
 
 /* ================= renderen ================= */
-const isEditing=()=>{ const a=document.activeElement; return !!(a && $('#main').contains(a) && a.matches('input,textarea,select')); };
+const isEditing=()=>{ const a=document.activeElement; return !!(a && ($('#main').contains(a)||a.closest('#hlpop')) && a.matches('input,textarea,select')); };
 function soft(){ if(isEditing()){ S.dirty=true; return; } renderMain(); }
 function render(){ renderSide(); renderMain(); }
 
@@ -1140,8 +1160,13 @@ function renderMain(){
   const keep=['.rwref','.chlist'].map(q=>[q,m.querySelector(q)?.scrollTop||0]);
   if(!VIEWS[S.view]) S.view='overzicht';
   document.body.classList.toggle('mwrite',S.view==='manuscript'&&!!S.msWrite);
+  // markeringen: kaartje dicht, en kijken of elk gemarkeerd stuk nog op zijn plaats staat
+  const hc=S.view==='manuscript'&&curCh();
+  if(typeof hlPop!=='undefined'){ hlPill.hidden=true;
+    if(!hlPop.hidden&&!(hc&&marksOf(hc).some(m=>m.id===hlPop.dataset.id))){ hlPop.hidden=true; S.markOn=null; } } if(hc&&hc.marks&&hc.marks.length&&hlFix(hc)) saveEnt('chapters',hc,0);
   m.innerHTML=bannerHtml(S.view)+VIEWS[S.view]();
   m.querySelectorAll('textarea.grow').forEach(grow);
+  hlRender();
   applyLang();
   scrollTo(0,y);
   keep.forEach(([q,t])=>{ const el=m.querySelector(q); if(el&&t) el.scrollTop=t; });
@@ -1365,8 +1390,9 @@ function vManuscript(){
         <textarea class="syn grow" id="ch-syn" rows="2" aria-label="Samenvatting" placeholder="Samenvatting of scèneplan: wat gebeurt er, wie wil wat, wat verandert er?" data-bind="chapters:${esc(sel.id)}:synopsis">${esc(sel.synopsis)}</textarea>
         ${chBeatsHtml(sel)}
         ${scenesHtml(sel)}
+        ${marksHtml(sel)}
         <hr class="synhr">
-        <textarea class="prose grow" id="ch-text" aria-label="Tekst van het hoofdstuk" placeholder="${rw?'Herschrijf hier, in je eigen woorden. De vorige versie staat ernaast als referentie.':'Begin hier met schrijven…'}" spellcheck="true" data-bind="chapters:${esc(sel.id)}:text">${esc(sel.text)}</textarea>
+        <div class="hlwrap"><div class="hlback" id="ch-hl" aria-hidden="true"></div><textarea class="prose grow" id="ch-text" aria-label="Tekst van het hoofdstuk" placeholder="${rw?'Herschrijf hier, in je eigen woorden. De vorige versie staat ernaast als referentie.':'Begin hier met schrijven…'}" spellcheck="true" data-bind="chapters:${esc(sel.id)}:text">${esc(sel.text)}</textarea></div>
         <div class="edfoot">
           <span><b id="lw">${nf(sel.words)}</b> woorden${goal?` van ${nf(goal)}`:''}</span>
           ${goal?`<span class="meter ${sel.words>=goal?'ok':''}" id="lgm"><i style="width:${Math.min(100,(sel.words||0)/goal*100)}%"></i></span>`:''}
@@ -1622,6 +1648,7 @@ function liveChapter(c){
 }
 function onChapterText(c,v,el){
   const prev=c.words||0;
+  if(c.marks&&c.marks.length){ hlShift(c,String(c.text||''),v); c.text=v; hlRender(); }
   c.text=v; c.words=countWords(v); c.updated=Date.now();
   const d=c.words-prev;
   // grote sprongen (plakken, importeren, alles wissen) tellen niet als geschreven woorden
@@ -3081,6 +3108,13 @@ function delCkNote(id){
   b.checkNotes=ckNotes().filter(n=>n.id!==id); saveBook(b,0); renderCkNotes(true);
 }
 $('#modal').addEventListener('input',e=>{
+  const i=e.target.dataset&&e.target.dataset.ckreply; if(i===undefined) return;
+  const r=S.check.result, x=r&&r.punten[Number(i)]; if(!x) return;
+  x.reply=e.target.value; grow(e.target);
+  const c=S.chapters.find(y=>y.id===r.chapterId); if(c){ c.ckLast=r; saveEnt('chapters',c,800); }
+  const b=e.target.closest('.ckitem')?.querySelector('[data-act="ckRe"]'); if(b) b.classList.toggle('primary',!!x.reply.trim());
+});
+$('#modal').addEventListener('input',e=>{
   const id=e.target.dataset&&e.target.dataset.cknote; if(!id) return;
   const n=ckNotes().find(x=>x.id===id); if(!n) return;
   n.text=e.target.value; grow(e.target); saveBook(book(),800);
@@ -3113,10 +3147,13 @@ function buildCheckPrompt(c,recheck){
   }
   if(recheck){
     const x=recheck;
+    const reply=String(x.reply||'').trim();
     L.push('## Eerder gemeld punt',`Soort: ${x.soort}`,x.citaat?`Citaat (uit de vorige versie van de tekst): ${x.citaat}`:'',`Probleem: ${x.probleem}`,x.bron?`Botste met: ${x.bron}`:'','',
+      ...(reply?['## Reactie van de schrijver op dit punt',cut(reply,1500),'']:[]),
       '## Opdracht',
       'Bekijk alleen dit ene punt opnieuw, in de huidige tekst van het hoofdstuk en met de huidige gegevens hierboven. Zoek geen nieuwe punten.',
       'Het punt is opgelost als de tekst of de gegevens zijn aangepast zodat niets meer botst, of als een opmerking van de schrijver het verklaart. De opmerkingen van de schrijver gaan voor op kaarten, synopsis en eerdere hoofdstukken.',
+      ...(reply?['Weeg de reactie van de schrijver eerlijk: is ze terecht (bijvoorbeeld een bewuste wijziging, een verouderde kaart, iets dat later in het verhaal verklaard wordt, of een vergissing van de controle), dan laat je het punt vallen en is het opgelost. Is ze niet terecht, leg dan in de uitleg kort uit waarom het toch nog botst.']:[]),
       'Staat het probleem er nog, beschrijf het dan zoals het nu is, met een citaat uit de huidige tekst.',
       'Schrijf in het Nederlands. Herschrijf geen tekst.',
       'Antwoord met alleen JSON in precies deze vorm:',
@@ -3124,7 +3161,15 @@ function buildCheckPrompt(c,recheck){
       'Is het opgelost, geef dan "punt": null.');
     return L.filter(x=>x!==null&&x!==undefined).join('\n');
   }
+  // reacties van de schrijver op punten van de vorige controle van dit hoofdstuk
+  const replies=(c.ckLast&&Array.isArray(c.ckLast.punten)?c.ckLast.punten:[]).filter(x=>String(x.reply||'').trim());
+  if(replies.length){
+    L.push('## Reacties van de schrijver op punten uit de vorige controle');
+    replies.forEach(x=>L.push(`- Gemeld: ${cut(x.probleem,300)}${x.citaat?` (bij “${cut(x.citaat,120)}”)`:''}`,`  Reactie: ${cut(String(x.reply).trim(),800)}`));
+    L.push('');
+  }
   L.push('## Opdracht',
+    ...(replies.length?['Weeg de reacties van de schrijver op de vorige controle: is een reactie terecht, meld dat punt dan niet opnieuw. Is ze niet terecht, meld het punt opnieuw en leg in "probleem" kort uit waarom het toch botst.']:[]),
     ...(notes.length?['De opmerkingen van de schrijver gaan voor. Wat daar als bewuste keuze, wijziging of verouderde versie staat, meld je niet als fout, ook al zeggen een personagekaart, de synopsis of een eerder hoofdstuk iets anders. Botst het hoofdstuk wel met een opmerking zelf, meld dat dan wel (bron: "jouw opmerking").']:[]),
     'Meld alleen echte tegenstrijdigheden en continuïteitsfouten: uiterlijk, leeftijd, namen, familie en relaties, wat een personage weet of wil, regels van de wereld, plaatsen, tijdlijn en data, en gebeurtenissen die botsen met eerdere hoofdstukken of met de synopsis.',
     'Meld geen stijl, smaak of schrijfadvies. Verzin geen problemen; als er niets botst, geef je een lege lijst. Een personage dat zich vergist of liegt is geen fout.',
@@ -3146,6 +3191,9 @@ async function runCheck(){
       punten:(Array.isArray(d&&d.punten)?d.punten:[]).filter(x=>x&&x.probleem).map(x=>({soort:String(x.soort||'Overig'),ernst:['hoog','middel','laag'].includes(x.ernst)?x.ernst:'middel',
         citaat:String(x.citaat||''),probleem:String(x.probleem),bron:String(x.bron||''),suggestie:String(x.suggestie||'')})).sort((a,b)=>rank[a.ernst]-rank[b.ernst]).slice(0,15),
       nieuw:(Array.isArray(d&&d.nieuw)?d.nieuw:[]).filter(x=>x&&x.feit).map(x=>({naam:String(x.naam||''),feit:String(x.feit)})).slice(0,5)};
+    // wordt een punt opnieuw gemeld waarop je al reageerde, dan blijft je reactie erbij staan
+    const old=(c.ckLast&&Array.isArray(c.ckLast.punten)?c.ckLast.punten:[]).filter(x=>String(x.reply||'').trim());
+    C.result.punten.forEach(x=>{ const o=old.find(y=>y.citaat&&x.citaat&&(y.citaat===x.citaat||x.citaat.includes(y.citaat)||y.citaat.includes(x.citaat))); if(o) x.reply=o.reply; });
     ckSave();
   }catch(e){ if(e.msg) C.err=e.msg; }
   finally{ C.busy=false; C.ctl=null; renderCheck(); }
@@ -3199,13 +3247,17 @@ function renderCheck(){
       ${x.statusMsg?`<p class="muted"><b>Nagekeken${x.checkedAt?` (${vDate(x.checkedAt)})`:''}:</b> ${esc(x.statusMsg)}</p>`:''}
       ${x.bron&&!done?`<p class="src">Botst met: ${esc(x.bron)}</p>`:''}
       ${x.suggestie&&!done?`<p class="muted"><b>Mogelijke oplossing:</b> ${esc(x.suggestie)}</p>`:''}
-      <div class="row">${x.citaat&&!done?`<button class="btn sm" data-act="ckShow" data-i="${i}">Toon in tekst</button>`:''}<button class="btn sm" data-act="ckRe" data-i="${i}" ${working?'disabled':''} title="Kijk alleen dit punt opnieuw na in je huidige tekst">Kijk opnieuw na</button>${done?'':`<button class="btn sm" data-act="ckNote" data-i="${i}" title="Leg uit waarom dit klopt of wat er veranderd is; volgende controles houden er rekening mee">Opmerking</button>`}<button class="btn ghost sm" data-act="ckHide" data-i="${i}">${done?'Verberg':'Negeer'}</button></div>
+      <div class="row">${x.citaat&&!done?`<button class="btn sm" data-act="ckShow" data-i="${i}">Toon in tekst</button>`:''}${!done&&(x.replyOpen||x.reply)?`<div class="ckreply"><label class="lbl" for="ckr-${i}" style="margin:0">Jouw reactie op dit punt</label>
+        <textarea class="grow" rows="2" id="ckr-${i}" data-ckreply="${i}" placeholder="Bijvoorbeeld: dit is bewust veranderd, de kaart is verouderd. Of: dit gebeurt pas in hoofdstuk 4.">${esc(x.reply||'')}</textarea>
+        <span class="faint" style="font-size:12.5px">Klik daarna op “Kijk opnieuw na”. Claude kijkt dan met je reactie erbij en laat het punt vallen als ze klopt.</span></div>`:''}
+      <div class="row">${x.citaat&&!done?`<button class="btn sm" data-act="ckShow" data-i="${i}">Toon in tekst</button>`:''}${done||x.replyOpen||x.reply?'':`<button class="btn sm" data-act="ckNote" data-i="${i}" title="Schrijf waarom dit klopt of wat er veranderd is, en laat het punt daarna opnieuw nakijken">Reageer</button>`}<button class="btn sm ${x.reply&&!done?'primary':''}" data-act="ckRe" data-i="${i}" ${working?'disabled':''} title="Kijk alleen dit punt opnieuw na in je huidige tekst${x.reply?', met je reactie erbij':''}">Kijk opnieuw na</button><button class="btn ghost sm" data-act="ckHide" data-i="${i}">${done?'Verberg':'Negeer'}</button></div>
     </article>`; }).join('')}</div>`
     :`<div class="empty"><strong>Geen tegenstrijdigheden gevonden</strong><span>${r.punten.length?'Je hebt alle punten genegeerd.':'Claude vond niets dat botst met wat je vastlegde.'}</span></div>`}
     ${r.nieuw.length?`<section class="panel"><h2>Nieuwe feiten in dit hoofdstuk<span class="aside">nog niet vastgelegd</span></h2><ul class="newfacts">${r.nieuw.map((f,i)=>{ const m=matchEntity(f.naam);
       return `<li><span><b>${esc(f.naam||'Onbekend')}:</b> ${esc(f.feit)}</span>${f.added?`<span class="chip good" style="flex:none;min-width:0">Toegevoegd</span>`
         :`<button class="btn sm" data-act="ckAdd" data-i="${i}">${m?`Voeg toe aan ${esc(m.o.name)}`:'Bewaar bij Ideeën'}</button>`}</li>`; }).join('')}</ul></section>`:''}
     <p class="faint" style="font-size:12.5px">Claude kan zich vergissen. Controleer elk punt in je tekst voor je iets aanpast.</p>`;
+  out.querySelectorAll('textarea.grow').forEach(grow);
 }
 function showQuote(i){
   const x=S.check.result?.punten[i]; if(!x) return;
@@ -3331,23 +3383,23 @@ function tcApply(list){
   let v=c.text, last=Infinity, n=0;
   for(const {x,p} of hits){
     if(p.at+p.len>last) continue; // overlapt met een punt dat al werd toegepast
-    v=v.slice(0,p.at)+x.goed+v.slice(p.at+p.len); last=p.at; x.applied=true; n++;
+    const nv=v.slice(0,p.at)+x.goed+v.slice(p.at+p.len); hlShift(c,v,nv); v=nv; last=p.at; x.applied=true; n++;
   }
   if(!n){ toast('Die passage staat niet meer letterlijk in je tekst.'); renderTc(); return; }
   S.tc.undo={chapterId:c.id,text:before,items:hits.filter(h=>h.x.applied).map(h=>h.x)};
   c.text=v; c.words=countWords(v); c.updated=Date.now(); saveEnt('chapters',c,0);
   const el=$('#ch-text');
-  if(el&&S.sel.chapters===c.id){ const y=scrollY; el.value=v; grow(el); scrollTo(0,y); }
+  if(el&&S.sel.chapters===c.id){ const y=scrollY; el.value=v; grow(el); scrollTo(0,y); hlRender(); }
   liveChapter(c); renderTc();
   toast(n===1?'Verbetering toegepast':`${nf(n)} verbeteringen toegepast`);
 }
 function tcUndo(){
   const T=S.tc, U=T.undo; if(!U) return;
   const c=S.chapters.find(x=>x.id===U.chapterId); if(!c) return;
-  c.text=U.text; c.words=countWords(c.text); c.updated=Date.now(); saveEnt('chapters',c,0);
+  c.text=U.text; c.words=countWords(c.text); c.updated=Date.now(); hlFix(c); saveEnt('chapters',c,0);
   U.items.forEach(x=>{ x.applied=false; });
   T.undo=null;
-  const el=$('#ch-text'); if(el&&S.sel.chapters===c.id){ const y=scrollY; el.value=c.text; grow(el); scrollTo(0,y); }
+  const el=$('#ch-text'); if(el&&S.sel.chapters===c.id){ const y=scrollY; el.value=c.text; grow(el); scrollTo(0,y); hlRender(); }
   liveChapter(c); renderTc(); toast('Ongedaan gemaakt');
 }
 function tcShow(i){
@@ -3822,10 +3874,9 @@ const ACTS={
   ckHide:d=>{ const x=S.check.result?.punten[Number(d.i)]; if(x){ x.hidden=true; ckSave(); renderCheck(); } },
   ckRe:d=>recheckPoint(Number(d.i)),
   ckAdd:d=>addFact(Number(d.i)),
-  ckNote:d=>{ const r=S.check.result, x=r?.punten[Number(d.i)]; if(!x) return;
-    const n=S.chapters.findIndex(c=>c.id===r.chapterId)+1;
-    x.hidden=true; ckSave(); renderCheck();
-    addCkNote(`Hoofdstuk ${n}${x.citaat?` (“${cut(x.citaat,120)}”)`:''}: de controle meldde “${cut(x.probleem,200).replace(/[.!?\s]+$/,'')}”. Mijn uitleg: `,r.chapterId); },
+  // een reactie hoort bij dat ene punt (niet bij de opmerkingen voor het hele boek)
+  ckNote:d=>{ const x=S.check.result?.punten[Number(d.i)]; if(!x) return;
+    x.replyOpen=true; renderCheck(); $(`#ckr-${Number(d.i)}`)?.focus(); },
   ckNoteAdd:()=>addCkNote('',S.check.result?.chapterId||S.sel.chapters),
   ckNoteDel:(d,a)=>{ if(!armed(a)) return; delCkNote(d.id); },
   tcOpen:()=>openTc(),
@@ -3925,8 +3976,145 @@ document.addEventListener('keydown',e=>{
   if(document.body.classList.contains('focus')){ document.body.classList.remove('focus'); renderMain(); }
 });
 
+/* ================= markeringen met opmerkingen ================= */
+// c.marks = [{id, at, len, quote, note, done, created}]: at/len wijzen in c.text.
+// Bij typen schuiven ze mee (hlShift). Verandert de tekst op een andere manier (sync, vervangen, een versie terugzetten),
+// dan zoekt hlFix het gemarkeerde stuk terug; lukt dat niet, dan blijft de opmerking in de lijst met "niet meer gevonden".
+const marksOf=c=>c?(c.marks=Array.isArray(c.marks)?c.marks:[]):[];
+const curCh=()=>S.chapters.find(x=>x.id===S.sel.chapters);
+function hlFix(c){
+  const t=String(c.text||''); let changed=false;
+  for(const m of marksOf(c)){
+    if(m.quote&&t.substr(m.at,m.len)===m.quote){ if(m.lost){ m.lost=false; changed=true; } continue; }
+    let best=-1, i=m.quote?t.indexOf(m.quote):-1;
+    while(i>=0){ if(best<0||Math.abs(i-m.at)<Math.abs(best-m.at)) best=i; i=t.indexOf(m.quote,i+1); }
+    if(best>=0){ m.at=best; m.len=m.quote.length; m.lost=false; changed=true; }
+    else if(!m.lost){ m.lost=true; changed=true; }
+  }
+  return changed;
+}
+function hlShift(c,oldT,newT){
+  const ms=marksOf(c); if(!ms.length||oldT===newT) return;
+  const ol=oldT.length, nl=newT.length, max=Math.min(ol,nl);
+  let p=0; while(p<max&&oldT.charCodeAt(p)===newT.charCodeAt(p)) p++;
+  let s=0; while(s<max-p&&oldT.charCodeAt(ol-1-s)===newT.charCodeAt(nl-1-s)) s++;
+  const oEnd=ol-s, nEnd=nl-s, d=nl-ol; // [p,oEnd) in de oude tekst werd [p,nEnd) in de nieuwe
+  for(const m of ms){
+    if(m.lost) continue;
+    const a=m.at, b=m.at+m.len;
+    if(b<=p) continue;                       // helemaal ervoor; typen vlak na een markering rekt ze niet op
+    if(a>=oEnd){ m.at=a+d; continue; }       // helemaal erna; typen vlak ervoor schuift ze op
+    const na=a<p?a:p, nb=b>=oEnd?b+d:nEnd;   // de wijziging valt (deels) in de markering
+    if(nb<=na){ m.lost=true; continue; }     // het gemarkeerde stuk is weggehaald
+    m.at=na; m.len=nb-na; m.quote=newT.slice(na,nb);
+  }
+}
+function hlRender(){
+  const el=$('#ch-text'), back=$('#ch-hl'), c=curCh(); if(!el||!back||!c) return;
+  const ms=marksOf(c).filter(m=>!m.lost&&m.len>0).sort((a,b)=>a.at-b.at);
+  if(!ms.length){ back.innerHTML=''; return; }
+  const cs=getComputedStyle(el);
+  MIRROR_PROPS.forEach(k=>{ back.style[k]=cs[k]; });
+  back.style.width=el.offsetWidth+'px'; back.style.height=el.offsetHeight+'px'; back.lang=el.lang||document.documentElement.lang||'';
+  const t=el.value; let out='', pos=0;
+  for(const m of ms){
+    const a=Math.max(m.at,pos), b=Math.min(m.at+m.len,t.length); if(b<=a) continue;
+    out+=esc(t.slice(pos,a))+`<mark data-mk="${esc(m.id)}" class="${m.done?'done':''} ${S.markOn===m.id?'on':''}">${esc(t.slice(a,b))}</mark>`; pos=b;
+  }
+  back.innerHTML=out+esc(t.slice(pos))+'\n ';
+}
+function marksHtml(c){
+  const ms=marksOf(c).slice().sort((a,b)=>a.at-b.at), open=ms.filter(m=>!m.done).length, done=ms.length-open;
+  return `<details class="marks" ${S.marksOpen?'open':''}><summary>Opmerkingen in de tekst <span class="faint" style="font-weight:400">${ms.length?`${open} open${done?`, ${done} afgehandeld`:''}`:'selecteer tekst en klik op “+ Opmerking”'}</span></summary>
+    ${ms.length?`<ul class="mkl">${ms.map(m=>`<li class="mk ${m.done?'done':''}" data-act="mkShow" data-id="${esc(m.id)}" title="Toon in de tekst">
+      <q>${esc(cut(m.quote,140))}</q>
+      <span class="mkn" data-mkview="${esc(m.id)}">${m.note?esc(m.note):'<span class="faint">Nog geen opmerking</span>'}</span>
+      ${m.lost?'<span class="chip mid" style="justify-self:start">Dit stuk staat niet meer in de tekst</span>':''}
+    </li>`).join('')}</ul>`:'<p class="faint" style="font-size:13px;margin:6px 0 10px">Selecteer een stuk tekst; er verschijnt een knop “+ Opmerking”. Zo markeer je iets om later naar te kijken of aan te passen. Je ziet de markering in je tekst; klik erop om de opmerking te lezen.</p>'}
+  </details>`;
+}
+function refreshMarksList(){ const d=document.querySelector('#main details.marks'), c=curCh(); if(d&&c) d.outerHTML=marksHtml(c); }
+// ----- knop bij een selectie en het kaartje met de opmerking (staan buiten #main, zodat opnieuw tekenen ze niet wist)
+document.body.insertAdjacentHTML('beforeend',`<button id="hlpill" class="btn sm primary hlpill" type="button" hidden>+ Opmerking</button>
+  <div id="hlpop" class="panel hlpop" role="dialog" aria-label="Opmerking bij gemarkeerde tekst" hidden>
+    <q id="hlq"></q>
+    <textarea id="hlnote" rows="3" placeholder="Wat wil je hier later nog doen, nakijken of onthouden?"></textarea>
+    <div class="row"><label class="tick"><input type="checkbox" id="hldone"> Afgehandeld</label><span class="spacer"></span>
+      <button class="btn ghost sm danger" type="button" id="hldel" data-confirm="Zeker?">Verwijder</button><button class="btn sm" type="button" id="hlclose">Sluit</button></div>
+  </div>`);
+const hlPill=$('#hlpill'), hlPop=$('#hlpop');
+function placePill(){
+  const el=$('#ch-text');
+  if(!el||document.activeElement!==el||el.selectionEnd-el.selectionStart<1||!el.value.slice(el.selectionStart,el.selectionEnd).trim()){ hlPill.hidden=true; return; }
+  const r=el.getBoundingClientRect(), {top}=caretOffset(el);
+  hlPill.hidden=false;
+  const y=Math.min(Math.max(r.top+top-40,8),innerHeight-48);
+  hlPill.style.top=y+'px'; hlPill.style.left=Math.min(r.right-hlPill.offsetWidth,innerWidth-hlPill.offsetWidth-12)+'px';
+}
+document.addEventListener('selectionchange',()=>{ if(document.activeElement&&document.activeElement.id==='ch-text') placePill(); });
+addEventListener('scroll',()=>{ if(!hlPill.hidden) placePill(); },{passive:true});
+hlPill.addEventListener('mousedown',e=>e.preventDefault()); // selectie behouden
+hlPill.addEventListener('click',()=>{
+  const el=$('#ch-text'), c=curCh(); if(!el||!c) return;
+  let a=el.selectionStart, b=el.selectionEnd; const v=el.value;
+  while(a<b&&/\s/.test(v[a])) a++; while(b>a&&/\s/.test(v[b-1])) b--;
+  if(b<=a) return;
+  const m={id:newId(),at:a,len:b-a,quote:v.slice(a,b),note:'',done:false,created:Date.now()};
+  marksOf(c).push(m); saveEnt('chapters',c,0);
+  hlPill.hidden=true; el.setSelectionRange(b,b);
+  S.marksOpen=true; refreshMarksList(); openPop(m.id);
+});
+function openPop(id){
+  const c=curCh(), m=marksOf(c).find(x=>x.id===id); if(!m) return;
+  S.markOn=id; hlRender();
+  $('#hlq').textContent=cut(m.quote,300); $('#hlnote').value=m.note||''; $('#hldone').checked=!!m.done;
+  hlPop.dataset.id=id; hlPop.hidden=false;
+  const mk=document.querySelector(`#ch-hl mark[data-mk="${CSS.escape(id)}"]`), el=$('#ch-text');
+  const r=(mk||el).getBoundingClientRect(), w=hlPop.offsetWidth;
+  const left=Math.min(Math.max(8,(mk?r.left:r.right-w)),innerWidth-w-12);
+  hlPop.style.left=(left+scrollX)+'px'; hlPop.style.top=(r.bottom+scrollY+8)+'px';
+  const pr=hlPop.getBoundingClientRect(); if(pr.bottom>innerHeight) scrollBy(0,pr.bottom-innerHeight+16);
+  $('#hlnote').focus();
+}
+function closePop(){ if(hlPop.hidden) return; hlPop.hidden=true; S.markOn=null; hlRender(); }
+$('#hlnote').addEventListener('input',e=>{
+  const c=curCh(), m=marksOf(c).find(x=>x.id===hlPop.dataset.id); if(!m) return;
+  m.note=e.target.value; saveEnt('chapters',c,800);
+  const v=document.querySelector(`[data-mkview="${CSS.escape(m.id)}"]`); if(v) v.innerHTML=m.note?esc(m.note):'<span class="faint">Nog geen opmerking</span>';
+});
+$('#hldone').addEventListener('change',e=>{
+  const c=curCh(), m=marksOf(c).find(x=>x.id===hlPop.dataset.id); if(!m) return;
+  m.done=e.target.checked; saveEnt('chapters',c,0); refreshMarksList(); hlRender();
+});
+$('#hldel').addEventListener('click',e=>{
+  if(!armed(e.currentTarget)) return;
+  const c=curCh(); if(!c) return;
+  c.marks=marksOf(c).filter(x=>x.id!==hlPop.dataset.id); saveEnt('chapters',c,0);
+  closePop(); refreshMarksList(); hlRender(); toast('Markering verwijderd');
+});
+$('#hlclose').addEventListener('click',closePop);
+document.addEventListener('mousedown',e=>{ if(!hlPop.hidden&&!hlPop.contains(e.target)&&e.target.id!=='ch-text'&&!e.target.closest('.mk')) closePop(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!hlPop.hidden){ e.stopImmediatePropagation(); closePop(); } },true);
+// klikken in de tekst op een markering toont de opmerking
+mainEl.addEventListener('click',e=>{
+  if(e.target.id!=='ch-text') return;
+  const el=e.target; if(el.selectionStart!==el.selectionEnd) return;
+  const pos=el.selectionStart, c=curCh();
+  const m=marksOf(c).find(x=>!x.lost&&pos>=x.at&&pos<=x.at+x.len);
+  if(m) openPop(m.id); else closePop();
+});
+mainEl.addEventListener('toggle',e=>{ if(e.target.classList&&e.target.classList.contains('marks')) S.marksOpen=e.target.open; },true);
+ACTS.mkShow=d=>{
+  const c=curCh(), m=marksOf(c).find(x=>x.id===d.id); if(!m) return;
+  if(m.lost){ openPop(m.id); toast('Dit stuk staat niet meer letterlijk in je tekst. Je kunt de opmerking nog lezen of verwijderen.'); return; }
+  const el=$('#ch-text'); if(!el) return;
+  el.focus({preventScroll:true}); el.setSelectionRange(m.at,m.at);
+  const {top}=caretOffset(el); scrollTo(0,scrollY+el.getBoundingClientRect().top+top-innerHeight/3);
+  openPop(m.id);
+};
+
 let growT=null;
-const regrow=()=>document.querySelectorAll('#main textarea.grow').forEach(grow);
+const regrow=()=>{ document.querySelectorAll('#main textarea.grow').forEach(grow); hlRender(); };
 addEventListener('resize',()=>{ clearTimeout(growT); growT=setTimeout(regrow,120); });
 document.fonts?.ready.then(regrow);
 if(prefs.navMini) document.body.classList.add('navmini');
