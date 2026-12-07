@@ -3059,7 +3059,7 @@ function renderCkNotes(open){
   const list=ckNotes(), chName=id=>{ const i=S.chapters.findIndex(x=>x.id===id); return i<0?'':`hoofdstuk ${i+1}`; };
   box.innerHTML=`<details class="panel cknotes" ${open||list.length?'open':''}>
     <summary><b>Jouw opmerkingen voor de controle</b>${list.length?` <span class="faint">(${list.length})</span>`:''}</summary>
-    <p class="muted" style="font-size:13.5px;margin:6px 0 10px">Schrijf hier wat Claude moet weten, bijvoorbeeld wat je bewust hebt veranderd of welke oudere versie niet meer geldt. Ze gelden voor alle hoofdstukken van dit boek en gaan voor op je kaarten, je synopsis en eerdere hoofdstukken.</p>
+    <p class="muted" style="font-size:13.5px;margin:6px 0 10px">Schrijf hier wat de controle moet weten, bijvoorbeeld wat je bewust hebt veranderd of welke oudere versie niet meer geldt. Ze gelden voor alle hoofdstukken van dit boek en gaan voor op je kaarten, je synopsis en eerdere hoofdstukken.</p>
     ${list.map(n=>`<div class="cknote">
       <textarea class="grow" rows="2" data-cknote="${esc(n.id)}" aria-label="Opmerking voor de controle" placeholder="Bijvoorbeeld: Kaelen heeft nu bruine ogen; de oude personagekaart klopt niet meer.">${esc(n.text)}</textarea>
       <div class="row">${n.chapterId&&chName(n.chapterId)?`<span class="faint" style="font-size:12.5px">Geschreven bij ${chName(n.chapterId)}</span>`:''}<span class="spacer"></span><button class="btn ghost sm" data-act="ckNoteDel" data-id="${esc(n.id)}" data-confirm="Zeker?">Verwijder</button></div>
