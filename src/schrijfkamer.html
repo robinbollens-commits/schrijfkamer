@@ -3042,7 +3042,8 @@ function openCheck(){
   if(!sample) return;
   const c=S.chapters.find(x=>x.id===S.sel.chapters); if(!c) return;
   const n=S.chapters.indexOf(c)+1;
-  if(S.check.result&&S.check.result.chapterId!==c.id&&!S.check.busy) S.check.result=null;
+  // het laatste resultaat hoort bij het hoofdstuk en blijft bewaard, zodat je losse punten kunt nakijken zonder alles opnieuw te doen
+  if(!S.check.busy&&S.check.item==null){ S.check.result=c.ckLast||null; if(S.check.result) S.check.result.chapterId=c.id; }
   openModal(`<h2 id="mt">Consistentiecheck</h2>
     <p class="muted">Claude vergelijkt hoofdstuk ${n}${c.title?` (${esc(c.title)})`:''} met je personages, je wereld, je synopsis en de eerdere hoofdstukken, en meldt wat elkaar tegenspreekt. Aan je tekst verandert niets.</p>
     <div class="row"><button class="btn primary" data-act="checkGo" id="ckGo" ${c.words?'':'disabled'}>Controleer hoofdstuk ${n}</button><button class="btn" data-act="checkStop" id="ckStop" hidden>Stop</button>
@@ -3084,10 +3085,17 @@ $('#modal').addEventListener('input',e=>{
   const n=ckNotes().find(x=>x.id===id); if(!n) return;
   n.text=e.target.value; grow(e.target); saveBook(book(),800);
 });
-function buildCheckPrompt(c){
+// Bewaart het resultaat (ook wat je negeerde of nakeek) bij het hoofdstuk.
+function ckSave(){
+  const r=S.check.result; if(!r) return;
+  const c=S.chapters.find(x=>x.id===r.chapterId); if(!c) return;
+  c.ckLast=r; saveEnt('chapters',c,0);
+}
+function buildCheckPrompt(c,recheck){
   const chs=S.chapters, idx=chs.indexOf(c), L=[];
   L.push('Je bent een nauwgezette eindredacteur die de continuïteit van een roman bewaakt.',
-    'Vergelijk het hoofdstuk onderaan met wat de schrijver over het boek vastlegde en met de eerdere hoofdstukken.','');
+    recheck?'Eerder meldde je een tegenstrijdigheid in het hoofdstuk onderaan. De schrijver heeft intussen misschien de tekst, de kaarten of zijn opmerkingen aangepast. Kijk alleen dat ene punt opnieuw na.'
+      :'Vergelijk het hoofdstuk onderaan met wat de schrijver over het boek vastlegde en met de eerdere hoofdstukken.','');
   L.push(...ctxBook(true));
   if(idx>0){
     L.push('## Eerdere hoofdstukken');
@@ -3102,6 +3110,19 @@ function buildCheckPrompt(c){
     L.push('## Opmerkingen van de schrijver (gaan voor op alles hierboven)');
     notes.forEach(n=>L.push('- '+cut(n,800)));
     L.push('');
+  }
+  if(recheck){
+    const x=recheck;
+    L.push('## Eerder gemeld punt',`Soort: ${x.soort}`,x.citaat?`Citaat (uit de vorige versie van de tekst): ${x.citaat}`:'',`Probleem: ${x.probleem}`,x.bron?`Botste met: ${x.bron}`:'','',
+      '## Opdracht',
+      'Bekijk alleen dit ene punt opnieuw, in de huidige tekst van het hoofdstuk en met de huidige gegevens hierboven. Zoek geen nieuwe punten.',
+      'Het punt is opgelost als de tekst of de gegevens zijn aangepast zodat niets meer botst, of als een opmerking van de schrijver het verklaart. De opmerkingen van de schrijver gaan voor op kaarten, synopsis en eerdere hoofdstukken.',
+      'Staat het probleem er nog, beschrijf het dan zoals het nu is, met een citaat uit de huidige tekst.',
+      'Schrijf in het Nederlands. Herschrijf geen tekst.',
+      'Antwoord met alleen JSON in precies deze vorm:',
+      '{"opgelost":true,"uitleg":"één zin: waarom het opgelost is, of wat er nog botst","punt":{"ernst":"hoog|middel|laag","citaat":"letterlijke, korte passage uit de huidige tekst (hooguit 15 woorden)","probleem":"wat botst er nu","bron":"waarmee","suggestie":"hoe je het kunt oplossen, zonder herschreven tekst"}}',
+      'Is het opgelost, geef dan "punt": null.');
+    return L.filter(x=>x!==null&&x!==undefined).join('\n');
   }
   L.push('## Opdracht',
     ...(notes.length?['De opmerkingen van de schrijver gaan voor. Wat daar als bewuste keuze, wijziging of verouderde versie staat, meld je niet als fout, ook al zeggen een personagekaart, de synopsis of een eerder hoofdstuk iets anders. Botst het hoofdstuk wel met een opmerking zelf, meld dat dan wel (bron: "jouw opmerking").']:[]),
@@ -3121,12 +3142,31 @@ async function runCheck(){
   try{
     const d=await aiJson(buildCheckPrompt(c),ctl,()=>{ if(!C.phase.startsWith('Claude zet')){ C.phase='Claude zet de bevindingen op een rij…'; renderCheck(); } });
     const rank={hoog:0,middel:1,laag:2};
-    C.result={bookId:S.activeId,chapterId:c.id,words:c.words,samenvatting:String(d&&d.samenvatting||''),
+    C.result={bookId:S.activeId,chapterId:c.id,words:c.words,at:Date.now(),samenvatting:String(d&&d.samenvatting||''),
       punten:(Array.isArray(d&&d.punten)?d.punten:[]).filter(x=>x&&x.probleem).map(x=>({soort:String(x.soort||'Overig'),ernst:['hoog','middel','laag'].includes(x.ernst)?x.ernst:'middel',
         citaat:String(x.citaat||''),probleem:String(x.probleem),bron:String(x.bron||''),suggestie:String(x.suggestie||'')})).sort((a,b)=>rank[a.ernst]-rank[b.ernst]).slice(0,15),
       nieuw:(Array.isArray(d&&d.nieuw)?d.nieuw:[]).filter(x=>x&&x.feit).map(x=>({naam:String(x.naam||''),feit:String(x.feit)})).slice(0,5)};
+    ckSave();
   }catch(e){ if(e.msg) C.err=e.msg; }
   finally{ C.busy=false; C.ctl=null; renderCheck(); }
+}
+// Kijkt één gemeld punt opnieuw na in de huidige tekst; de rest van de lijst blijft staan.
+async function recheckPoint(i){
+  const C=S.check, r=C.result, x=r&&r.punten[i]; if(!x||C.busy||C.item!=null||!sample) return;
+  const c=S.chapters.find(y=>y.id===r.chapterId); if(!c||!c.words) return;
+  C.item=i; C.err=''; const ctl=new AbortController(); C.ctl=ctl; renderCheck();
+  try{
+    const d=await aiJson(buildCheckPrompt(c,x),ctl,()=>{});
+    const p=d&&d.punt;
+    x.status=d&&d.opgelost&&!(p&&p.probleem)?'opgelost':'nog';
+    x.statusMsg=String(d&&d.uitleg||'');
+    if(x.status==='nog'&&p&&p.probleem){
+      Object.assign(x,{probleem:String(p.probleem),citaat:String(p.citaat||x.citaat),bron:String(p.bron||x.bron),suggestie:String(p.suggestie||''),
+        ernst:['hoog','middel','laag'].includes(p.ernst)?p.ernst:x.ernst});
+    }
+    x.checkedAt=Date.now(); ckSave();
+  }catch(e){ if(e.msg) C.err=e.msg; }
+  finally{ C.item=null; C.ctl=null; renderCheck(); }
 }
 function matchEntity(name){
   const n=String(name||'').toLowerCase().trim(); if(!n) return null;
@@ -3139,23 +3179,28 @@ function matchEntity(name){
 function renderCheck(){
   const go=$('#ckGo'); if(!go) return;
   const C=S.check, r=C.result, c=S.chapters.find(x=>x.id===S.sel.chapters);
-  go.disabled=C.busy||!(c&&c.words); if(r&&!C.busy) go.textContent='Opnieuw controleren';
-  $('#ckStop').hidden=!C.busy;
-  const st=$('#ckStatus'); if(C.busy||C.err||r){ st.textContent=C.busy?C.phase:C.err; st.className=C.busy?'muted thinking':'muted'; st.style.color=!C.busy&&C.err?'var(--bad)':''; }
+  const working=C.busy||C.item!=null;
+  go.disabled=working||!(c&&c.words); if(r&&!C.busy&&!go.dataset.armed){ go.textContent='Alles opnieuw controleren'; go.dataset.confirm='Hele lijst vervangen? Klik opnieuw'; }
+  $('#ckStop').hidden=!working;
+  const st=$('#ckStatus'); if(working||C.err||r){ st.textContent=C.busy?C.phase:C.item!=null?'Claude kijkt dat punt opnieuw na…':C.err; st.className=working?'muted thinking':'muted'; st.style.color=!working&&C.err?'var(--bad)':''; }
   const out=$('#ckOut');
   if(!r||r.chapterId!==S.sel.chapters){ out.innerHTML=''; return; }
-  const shown=r.punten.map((x,i)=>[x,i]).filter(([x])=>!x.hidden);
+  // opgeloste punten zakken naar onderen
+  const shown=r.punten.map((x,i)=>[x,i]).filter(([x])=>!x.hidden).sort((a,b)=>(a[0].status==='opgelost')-(b[0].status==='opgelost'));
   const cls={hoog:'bad',middel:'mid',laag:''};
-  out.innerHTML=`${c&&c.words!==r.words?`<p class="chip mid" style="justify-self:start">Je tekst is veranderd sinds deze controle</p>`:''}
+  out.innerHTML=`<div class="row" style="gap:8px">${r.at?`<span class="faint" style="font-size:12.5px">Volledige controle van ${vDate(r.at)}</span>`:''}${c&&c.words!==r.words?`<span class="chip mid">Je tekst is sindsdien veranderd</span>`:''}</div>
     ${r.samenvatting?`<p class="ai-an">${esc(r.samenvatting)}</p>`:''}
-    ${shown.length?`<div class="ck">${shown.map(([x,i])=>`<article class="panel ckitem">
-      <div class="row"><span class="chip ${cls[x.ernst]}">${esc(x.ernst==='hoog'?'Belangrijk':x.ernst==='middel'?'Let op':'Klein')}</span><span class="chip">${esc(x.soort)}</span></div>
+    ${shown.length?`<div class="ck">${shown.map(([x,i])=>{ const done=x.status==='opgelost', here=C.item===i;
+      return `<article class="panel ckitem ${done?'done':''}">
+      <div class="row"><span class="chip ${cls[x.ernst]}">${esc(x.ernst==='hoog'?'Belangrijk':x.ernst==='middel'?'Let op':'Klein')}</span><span class="chip">${esc(x.soort)}</span>
+        ${here?`<span class="chip thinking">Wordt nagekeken…</span>`:done?`<span class="chip good">Opgelost</span>`:x.status==='nog'?`<span class="chip mid">Nog niet opgelost</span>`:''}</div>
       ${x.citaat?`<q>${esc(x.citaat)}</q>`:''}
       <p>${esc(x.probleem)}</p>
-      ${x.bron?`<p class="src">Botst met: ${esc(x.bron)}</p>`:''}
-      ${x.suggestie?`<p class="muted"><b>Mogelijke oplossing:</b> ${esc(x.suggestie)}</p>`:''}
-      <div class="row">${x.citaat?`<button class="btn sm" data-act="ckShow" data-i="${i}">Toon in tekst</button>`:''}<button class="btn sm" data-act="ckNote" data-i="${i}" title="Leg uit waarom dit klopt of wat er veranderd is; volgende controles houden er rekening mee">Opmerking</button><button class="btn ghost sm" data-act="ckHide" data-i="${i}">Negeer</button></div>
-    </article>`).join('')}</div>`
+      ${x.statusMsg?`<p class="muted"><b>Nagekeken${x.checkedAt?` (${vDate(x.checkedAt)})`:''}:</b> ${esc(x.statusMsg)}</p>`:''}
+      ${x.bron&&!done?`<p class="src">Botst met: ${esc(x.bron)}</p>`:''}
+      ${x.suggestie&&!done?`<p class="muted"><b>Mogelijke oplossing:</b> ${esc(x.suggestie)}</p>`:''}
+      <div class="row">${x.citaat&&!done?`<button class="btn sm" data-act="ckShow" data-i="${i}">Toon in tekst</button>`:''}<button class="btn sm" data-act="ckRe" data-i="${i}" ${working?'disabled':''} title="Kijk alleen dit punt opnieuw na in je huidige tekst">Kijk opnieuw na</button>${done?'':`<button class="btn sm" data-act="ckNote" data-i="${i}" title="Leg uit waarom dit klopt of wat er veranderd is; volgende controles houden er rekening mee">Opmerking</button>`}<button class="btn ghost sm" data-act="ckHide" data-i="${i}">${done?'Verberg':'Negeer'}</button></div>
+    </article>`; }).join('')}</div>`
     :`<div class="empty"><strong>Geen tegenstrijdigheden gevonden</strong><span>${r.punten.length?'Je hebt alle punten genegeerd.':'Claude vond niets dat botst met wat je vastlegde.'}</span></div>`}
     ${r.nieuw.length?`<section class="panel"><h2>Nieuwe feiten in dit hoofdstuk<span class="aside">nog niet vastgelegd</span></h2><ul class="newfacts">${r.nieuw.map((f,i)=>{ const m=matchEntity(f.naam);
       return `<li><span><b>${esc(f.naam||'Onbekend')}:</b> ${esc(f.feit)}</span>${f.added?`<span class="chip good" style="flex:none;min-width:0">Toegevoegd</span>`
@@ -3180,7 +3225,7 @@ function addFact(i){
   const m=matchEntity(f.naam);
   if(m){ m.o.notes=(m.o.notes?m.o.notes.trimEnd()+'\n':'')+'• '+f.feit; saveEnt(m.kind,m.o,0); }
   else { const n={id:newId(),type:'Idee',text:`${f.naam?f.naam+': ':''}${f.feit}`,src:'Consistentiecheck',done:false,created:Date.now()}; S.notes.push(n); saveEnt('notes',n,0); renderSide(); }
-  f.added=true; renderCheck();
+  f.added=true; ckSave(); renderCheck();
 }
 
 /* ================= taalcheck ================= */
@@ -3771,14 +3816,15 @@ const ACTS={
   aiNote:(d,a)=>aiToNote(Number(d.i),a),
   aiChapter:(d,a)=>aiToChapter(Number(d.i),a),
   checkOpen:()=>openCheck(),
-  checkGo:()=>runCheck(),
+  checkGo:(d,a)=>{ if(S.check.result&&S.check.result.chapterId===S.sel.chapters&&!armed(a)) return; runCheck(); },
   checkStop:()=>S.check.ctl?.abort(),
   ckShow:d=>showQuote(Number(d.i)),
-  ckHide:d=>{ const x=S.check.result?.punten[Number(d.i)]; if(x){ x.hidden=true; renderCheck(); } },
+  ckHide:d=>{ const x=S.check.result?.punten[Number(d.i)]; if(x){ x.hidden=true; ckSave(); renderCheck(); } },
+  ckRe:d=>recheckPoint(Number(d.i)),
   ckAdd:d=>addFact(Number(d.i)),
   ckNote:d=>{ const r=S.check.result, x=r?.punten[Number(d.i)]; if(!x) return;
     const n=S.chapters.findIndex(c=>c.id===r.chapterId)+1;
-    x.hidden=true; renderCheck();
+    x.hidden=true; ckSave(); renderCheck();
     addCkNote(`Hoofdstuk ${n}${x.citaat?` (“${cut(x.citaat,120)}”)`:''}: de controle meldde “${cut(x.probleem,200).replace(/[.!?\s]+$/,'')}”. Mijn uitleg: `,r.chapterId); },
   ckNoteAdd:()=>addCkNote('',S.check.result?.chapterId||S.sel.chapters),
   ckNoteDel:(d,a)=>{ if(!armed(a)) return; delCkNote(d.id); },

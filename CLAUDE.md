@@ -5,7 +5,7 @@ Schrijfkamer is een app om boeken te plannen en te schrijven: manuscript per hoo
 - **Taal met de gebruiker:** altijd Nederlands. De UI is ook Nederlands.
 - **Toon:** Robin wil een adviseur, geen ja-knikker. Benoem fouten en risico's eerst, zonder loze lof, en geef zekerheid aan met [Certain], [Likely] of [Guessing].
 - **Repository:** `robinbollens-commits/schrijfkamer` (openbaar, nodig voor de auto-update).
-- **Huidige release:** 1.9.5. Account-sync via Firebase staat aan; er is een Android-app, en op iPhone/iPad werkt de webversie als app op het beginscherm.
+- **Huidige release:** 1.9.6. Account-sync via Firebase staat aan; er is een Android-app, en op iPhone/iPad werkt de webversie als app op het beginscherm.
 
 ## Stand van zaken
 
@@ -111,6 +111,14 @@ Schrijfkamer is een app om boeken te plannen en te schrijven: manuscript per hoo
 - De knop "Opmerking" bij een punt verbergt dat punt en maakt een opmerking aan die al het hoofdstuk, het citaat en de melding bevat. Robin typt er alleen zijn uitleg achter.
 - `buildCheckPrompt` zet de opmerkingen in een sectie die voorgaat op kaarten, synopsis en eerdere hoofdstukken. Botst het hoofdstuk met een opmerking zelf, dan wordt dat wel gemeld.
 - Getest met een nagebootst antwoord in de browser.
+
+**1.9.6: per punt opnieuw nakijken.**
+
+- Het laatste check-resultaat staat bewaard op het hoofdstuk als `chapter.ckLast` (`ckSave()`), samen met wat Robin negeerde of al nakeek. `openCheck` laadt het weer in.
+- "Kijk opnieuw na" (`recheckPoint`) stuurt dezelfde context mee met `buildCheckPrompt(c, punt)`, maar vraagt alleen naar dat ene punt. Het antwoord is `{opgelost, uitleg, punt|null}`.
+- Een punt krijgt de status `opgelost` of `nog`, met `statusMsg` en `checkedAt`. Opgeloste punten zakken naar onderen en worden gedimd.
+- "Alles opnieuw controleren" vraagt een tweede klik (`armed`), omdat het de hele lijst vervangt.
+- Getest met nagebootste antwoorden in de browser.
 
 **Waarschuwingen:**
 
