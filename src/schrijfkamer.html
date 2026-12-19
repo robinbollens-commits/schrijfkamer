@@ -432,6 +432,13 @@ body.focus .bannerwrap{display:none}
 .hlback{position:absolute;top:0;left:0;white-space:pre-wrap;overflow-wrap:break-word;color:transparent;pointer-events:none;z-index:0;overflow:hidden}
 .hlwrap textarea.prose{position:relative;z-index:1}
 .hlback mark{color:transparent;background:rgb(201 164 92 / .26);border-radius:3px;box-shadow:0 0 0 1px rgb(201 164 92 / .3)}
+/* gedachten tussen ' ': zodra die er zijn, toont de laag de tekst zelf (het tekstvak erboven wordt doorzichtig, de cursor blijft) */
+.hlback.vis{color:var(--ink)}
+.hlback.vis mark{color:inherit}
+.hlback .th{font-family:'SK Upright',var(--f-ms);font-style:italic}
+.hlback .thq{color:var(--faint)}
+.hlwrap textarea.prose.ghost{color:transparent;caret-color:var(--ink)}
+.hlwrap textarea.prose.ghost::selection{color:transparent;background:rgb(201 164 92 / .35)}
 .hlback mark.done{background:rgb(149 187 139 / .12);box-shadow:none}
 .hlback mark.on{background:rgb(201 164 92 / .5)}
 .marks{margin-top:10px;font-size:14px}
@@ -1648,8 +1655,9 @@ function liveChapter(c){
 }
 function onChapterText(c,v,el){
   const prev=c.words||0;
-  if(c.marks&&c.marks.length){ hlShift(c,String(c.text||''),v); c.text=v; hlRender(); }
+  if(c.marks&&c.marks.length) hlShift(c,String(c.text||''),v);
   c.text=v; c.words=countWords(v); c.updated=Date.now();
+  hlRender();
   const d=c.words-prev;
   // grote sprongen (plakken, importeren, alles wissen) tellen niet als geschreven woorden
   if(d!==0 && Math.abs(d)<=300){
@@ -2247,7 +2255,9 @@ function exportText(kind){
   }
   if(kind==='md'){
     let s=`# ${t}\n\n`; if(b.logline) s+=`*${b.logline}*\n\n`;
-    S.chapters.forEach((c,i)=>{ s+=`## Hoofdstuk ${i+1}${c.title?': '+c.title:''}\n\n${(c.text||'').trim()}\n\n`; });
+    // gedachten tussen ' ' worden cursief, zonder de aanhalingstekens, zoals in een gedrukt boek
+    const md=t=>{ let o='', p=0; for(const r of thoughtRanges(t)){ o+=t.slice(p,r.a)+'*'+t.slice(r.a+1,r.b-1)+'*'; p=r.b; } return o+t.slice(p); };
+    S.chapters.forEach((c,i)=>{ s+=`## Hoofdstuk ${i+1}${c.title?': '+c.title:''}\n\n${md((c.text||'').trim())}\n\n`; });
     return s;
   }
   const sec=(o,fields)=>fields.filter(f=>f.k!=='name'&&o[f.k]).map(f=>`**${f.l}**  \n${o[f.k]}\n`).join('\n');
@@ -3307,6 +3317,7 @@ function buildTcPrompt(c){
   L.push('## Opdracht',
     'Meld: spelfouten en tikfouten; grammaticafouten (bijvoorbeeld onderwerp en werkwoord die niet kloppen, een verkeerde werkwoordsvorm); verwarde woorden (zoals to/too, its/it\'s, then/than, your/you\'re, of/off, lose/loose); woorden uit een andere taal die er per ongeluk tussen staan; fouten in leestekens, vooral bij dialoog (een ontbrekend aanhalingsteken, een verkeerde komma of punt bij de dialoogzin); dubbele woorden of spaties; en namen die afwijken van de vaste namen of van hoe ze elders in deze tekst gespeld zijn.',
     'Tijdswissels: meld alleen een wissel die duidelijk per ongeluk lijkt, zoals één werkwoord in de verleden tijd midden in een passage die in de tegenwoordige tijd staat. Een terugblik of herinnering in de verleden of voltooide tijd is geen fout.',
+    'Tekst tussen enkele aanhalingstekens (\'zo\') is een gedachte van een personage; dat is een bewuste keuze van de schrijver en geen fout in de leestekens.',
     'Meld geen stijlkeuzes, geen zinnen die anders "mooier" zouden zijn, geen spreektaal in dialoog, geen bewuste zinsfragmenten en geen herhaling. Herschrijf nooit een zin. Verzin geen fouten; is de tekst foutloos, geef dan een lege lijst.',
     'Per fout: "citaat" is een korte passage van 4 tot 12 woorden, letterlijk en teken voor teken overgenomen uit de tekst, met de fout erin, zodat ze terug te vinden is. "fout" is het exacte stuk binnen het citaat dat moet veranderen, zo kort mogelijk (meestal één woord of leesteken). "goed" is wat er in de plaats van dat stuk moet komen, en niets meer. "uitleg" is een korte uitleg in het Nederlands.',
     `"soort" is één van: ${TC_KINDS.join(', ')}.`,
@@ -4009,19 +4020,38 @@ function hlShift(c,oldT,newT){
     m.at=na; m.len=nb-na; m.quote=newT.slice(na,nb);
   }
 }
+// Gedachten: tekst tussen enkele aanhalingstekens, binnen één alinea. Een apostrof in een woord (don't, Rynara's) telt niet:
+// een openend teken staat aan het begin van een woord, een sluitend teken niet vlak voor een letter.
+const THOUGHT_RE=/(^|[\s(\[“"—–-])(['‘])(?=[^\s'’])([^\n]*?[^\s'‘])(['’])(?=$|[\s.,;:!?)\]”"—–…-])/gm;
+function thoughtRanges(t){
+  const out=[]; let m; THOUGHT_RE.lastIndex=0;
+  while((m=THOUGHT_RE.exec(String(t||'')))){ const a=m.index+m[1].length; out.push({a,b:a+1+m[3].length+1}); }
+  return out;
+}
 function hlRender(){
   const el=$('#ch-text'), back=$('#ch-hl'), c=curCh(); if(!el||!back||!c) return;
-  const ms=marksOf(c).filter(m=>!m.lost&&m.len>0).sort((a,b)=>a.at-b.at);
-  if(!ms.length){ back.innerHTML=''; return; }
+  const t=el.value;
+  const ms=marksOf(c).filter(m=>!m.lost&&m.len>0), th=thoughtRanges(t), vis=th.length>0;
+  el.classList.toggle('ghost',vis); back.classList.toggle('vis',vis);
+  if(!ms.length&&!vis){ back.innerHTML=''; return; }
   const cs=getComputedStyle(el);
   MIRROR_PROPS.forEach(k=>{ back.style[k]=cs[k]; });
-  back.style.width=el.offsetWidth+'px'; back.style.height=el.offsetHeight+'px'; back.lang=el.lang||document.documentElement.lang||'';
-  const t=el.value; let out='', pos=0;
-  for(const m of ms){
-    const a=Math.max(m.at,pos), b=Math.min(m.at+m.len,t.length); if(b<=a) continue;
-    out+=esc(t.slice(pos,a))+`<mark data-mk="${esc(m.id)}" class="${m.done?'done':''} ${S.markOn===m.id?'on':''}">${esc(t.slice(a,b))}</mark>`; pos=b;
+  back.style.width=el.offsetWidth+'px'; back.style.height='auto'; back.lang=el.lang||document.documentElement.lang||'';
+  // knip de tekst op alle grenzen van markeringen, gedachten en hun aanhalingstekens, en geef elk stukje zijn opmaak
+  const pts=new Set([0,t.length]);
+  ms.forEach(m=>{ pts.add(Math.min(m.at,t.length)); pts.add(Math.min(m.at+m.len,t.length)); });
+  th.forEach(r=>{ pts.add(r.a); pts.add(r.a+1); pts.add(r.b-1); pts.add(r.b); });
+  const P=[...pts].sort((x,y)=>x-y); let out='';
+  for(let k=0;k<P.length-1;k++){
+    const a=P[k], b=P[k+1]; if(b<=a) continue;
+    let s=esc(t.slice(a,b));
+    const r=th.find(x=>a>=x.a&&b<=x.b);
+    if(r) s=`<span class="th${a===r.a||a===r.b-1?' thq':''}">${s}</span>`;
+    const m=ms.find(x=>a>=x.at&&b<=x.at+x.len);
+    if(m) s=`<mark data-mk="${esc(m.id)}" class="${m.done?'done':''} ${S.markOn===m.id?'on':''}">${s}</mark>`;
+    out+=s;
   }
-  back.innerHTML=out+esc(t.slice(pos))+'\n ';
+  back.innerHTML=out+'\n ';
 }
 function marksHtml(c){
   const ms=marksOf(c).slice().sort((a,b)=>a.at-b.at), open=ms.filter(m=>!m.done).length, done=ms.length-open;

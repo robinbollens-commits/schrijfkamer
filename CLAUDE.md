@@ -5,7 +5,7 @@ Schrijfkamer is een app om boeken te plannen en te schrijven: manuscript per hoo
 - **Taal met de gebruiker:** altijd Nederlands. De UI is ook Nederlands.
 - **Toon:** Robin wil een adviseur, geen ja-knikker. Benoem fouten en risico's eerst, zonder loze lof, en geef zekerheid aan met [Certain], [Likely] of [Guessing].
 - **Repository:** `robinbollens-commits/schrijfkamer` (openbaar, nodig voor de auto-update).
-- **Huidige release:** 1.9.7. Account-sync via Firebase staat aan; er is een Android-app, en op iPhone/iPad werkt de webversie als app op het beginscherm.
+- **Huidige release:** 1.9.8. Account-sync via Firebase staat aan; er is een Android-app, en op iPhone/iPad werkt de webversie als app op het beginscherm.
 
 ## Stand van zaken
 
@@ -135,6 +135,20 @@ Schrijfkamer is een app om boeken te plannen en te schrijven: manuscript per hoo
   - Een klik op een markering, of op een regel in "Opmerkingen in de tekst", opent het kaartje (`#hlpop`) met de opmerking, "Afgehandeld" en "Verwijder".
   - Het kaartje staat buiten `#main` en telt mee in `isEditing`, zodat een uitgestelde `renderMain` het niet wist.
 - Getest in de browser: meeschuiven, verdwenen tekst, de uitlijning van de laag en het kaartje. Niet getest op een echte gsm of iPad.
+
+**1.9.8: gedachten tussen enkele aanhalingstekens worden schuin getoond.** Robin gebruikt dit voor wat een personage denkt.
+
+- `thoughtRanges` gebruikt `THOUGHT_RE`. Een openend `'`/`‘` staat aan het begin van een woord, een sluitend `'`/`’` niet vlak voor een letter, en alles blijft binnen één alinea. Apostrofs zoals don't, Kaelen's en elves' tellen dus niet.
+- Een `<textarea>` kan geen deel van de tekst cursief tonen. Daarom:
+  - Zodra er een gedachte in het hoofdstuk staat, krijgt het tekstvak de klasse `ghost` (doorzichtige tekst, de cursor blijft zichtbaar).
+  - De laag `#ch-hl` (`.vis`) toont dan de hele tekst, met de gedachten in `.th`.
+  - Zonder gedachten blijft alles zoals vroeger.
+- **Belangrijk:** `.th` gebruikt het lettertype `'SK Upright'`. Dat is alleen de rechtopstaande Newsreader, toegevoegd in `fonts.css` door `build-renderer.js`. De browser maakt de letters daarmee zelf schuin, met dezelfde letterbreedtes, zodat de cursor op zijn plaats blijft.
+  - Getest: verschil met de gewone tekst ≤ 0,6 px, en de regels lopen identiek af.
+  - Echte cursieve letters zijn veel breder en verschuiven de regels. Gebruik dus nooit de gewone italic face.
+  - In `src/schrijfkamer.html` zonder build ontbreekt `'SK Upright'`, dus daar klopt de uitlijning niet. Test met de build.
+- De export "Manuscript (.md)" zet gedachten om naar `*cursief*`, zonder de aanhalingstekens. De .txt-export houdt ze zoals ze zijn.
+- De Taalcheck-prompt zegt dat `'…'` een gedachte is en geen fout in de leestekens.
 
 **Waarschuwingen:**
 

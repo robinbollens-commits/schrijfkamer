@@ -91,6 +91,9 @@ for (const [pkg, files] of FONTS) {
     css += block.replace(/\/\*[\s\S]*?\*\//g, '').trim() + '\n';
   }
 }
+// Een rechtopstaande Newsreader zonder cursieve variant: gedachten ('…') worden daarmee schuin getekend door de browser zelf,
+// met precies dezelfde letterbreedtes als de gewone tekst, zodat de cursor in het tekstvak op zijn plaats blijft.
+css += "@font-face{font-family:'SK Upright';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/newsreader-latin-400-normal.woff2) format('woff2')}\n";
 fs.writeFileSync(path.join(out, 'fonts.css'), css);
 fs.writeFileSync(path.join(out, 'index.html'), html);
 fs.copyFileSync(path.join(root, 'src', WEB ? 'web-shim.js' : 'desktop-shim.js'), path.join(out, WEB ? 'web-shim.js' : 'desktop-shim.js'));
