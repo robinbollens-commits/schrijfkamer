@@ -4,7 +4,7 @@ Een rustige plek om je boek te plannen, te schrijven en bij te houden: manuscrip
 
 ## Installeren (Windows)
 
-1. Ga naar **Releases** (rechts op deze pagina) en download `Schrijfkamer-Setup-x.y.z.exe`. De repository is privé: wie geen toegang heeft, krijgt het installatiebestand rechtstreeks doorgestuurd.
+1. Ga naar **Releases** (rechts op deze pagina) en download `Schrijfkamer-Setup-x.y.z.exe`. Een GitHub-account is daarvoor niet nodig.
 2. Dubbelklik op het bestand.
 3. Windows toont waarschijnlijk een blauw scherm: *"Windows heeft uw pc beschermd"*. Dat komt doordat de app niet met een betaald certificaat is ondertekend, niet doordat er iets mis mee is. Klik op **Meer informatie** en dan op **Toch uitvoeren**.
 4. Volg de installatie. Je krijgt een snelkoppeling op je bureaublad en in het startmenu.
