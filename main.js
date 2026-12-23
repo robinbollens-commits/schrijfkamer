@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, protocol, ipcMain, dialog, shell, Menu, safeStorage, clipboard } = require('electron');
+const { app, BrowserWindow, nativeTheme, protocol, ipcMain, dialog, shell, Menu, safeStorage, clipboard } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -302,6 +302,13 @@ function ipc() {
   });
   ipcMain.handle('files:openDataDir', () => shell.openPath(dataDir()));
   ipcMain.handle('app:version', () => app.getVersion());
+  // Titelbalk en vensterachtergrond volgen het gekozen kleurenthema.
+  ipcMain.handle('ui:theme', (e, t) => {
+    const bg = String((t && t.bg) || ''); if (!/^#[0-9a-f]{6}$/i.test(bg)) return false;
+    nativeTheme.themeSource = t.dark ? 'dark' : 'light';
+    const w = BrowserWindow.fromWebContents(e.sender); if (w) w.setBackgroundColor(bg);
+    return true;
+  });
   ipcMain.handle('sync:status', () => sync.status());
   ipcMain.handle('sync:choose', async () => {
     const r = await dialog.showOpenDialog(win, { title: 'Kies je sync-map', buttonLabel: 'Gebruik deze map', properties: ['openDirectory', 'createDirectory'] });

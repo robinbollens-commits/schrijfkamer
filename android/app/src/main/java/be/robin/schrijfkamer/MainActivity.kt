@@ -22,6 +22,7 @@ import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
@@ -43,6 +44,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private lateinit var web: WebView
+    private lateinit var root: FrameLayout
+    private val look by lazy { getSharedPreferences("uiterlijk", MODE_PRIVATE) }
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var bridge: androidx.webkit.JavaScriptReplyProxy? = null
     // Elke statuswijziging van een update gaat ongevraagd naar de webapp, zoals bij de desktop.
@@ -65,7 +68,7 @@ class MainActivity : ComponentActivity() {
         if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) WebView.setWebContentsDebuggingEnabled(true)
 
         web = WebView(this).apply { setBackgroundColor(PAPER) }
-        val root = FrameLayout(this).apply {
+        root = FrameLayout(this).apply {
             setBackgroundColor(PAPER)
             addView(web, FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
         }
@@ -76,6 +79,7 @@ class MainActivity : ComponentActivity() {
             WindowInsetsCompat.CONSUMED
         }
         setContentView(root)
+        applyLook(look.getInt("bg", PAPER), look.getBoolean("dark", true))
 
         web.settings.apply {
             javaScriptEnabled = true
@@ -92,6 +96,7 @@ class MainActivity : ComponentActivity() {
         // Brug met de webapp: alleen berichten van de eigen website worden aangenomen.
         //   {type:'save', id, filename, mime, data}  -> bestand in Downloads/Schrijfkamer
         //   {type:'update-state'|'update-check'|'update-install', id} -> updates (status komt ook ongevraagd)
+        //   {type:'theme', id, bg:'#RRGGBB', dark} -> balken boven en onder in de kleur van het thema (sinds 1.10.0)
         // Berichten zonder type zijn "save" (zo stuurde de webapp ze vóór 1.9.1).
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
             WebViewCompat.addWebMessageListener(web, "SchrijfkamerAndroid", setOf(ORIGIN)) { _, message, _, isMainFrame, reply ->
@@ -104,6 +109,15 @@ class MainActivity : ComponentActivity() {
                     "update-state" -> answer(JSONObject().put("status", updater.state()))
                     "update-check" -> { updater.check(); answer(JSONObject().put("status", updater.state())) }
                     "update-install" -> { updater.install(); answer(JSONObject().put("status", updater.state())) }
+                    "theme" -> {
+                        val ok = runCatching {
+                            val bg = Color.parseColor(o.getString("bg"))
+                            val dark = o.optBoolean("dark", true)
+                            applyLook(bg, dark)
+                            look.edit().putInt("bg", bg).putBoolean("dark", dark).apply()
+                        }.isSuccess
+                        answer(JSONObject().put("ok", ok))
+                    }
                     else -> thread {
                         val result = runCatching { saveDownload(o) }
                         runOnUiThread {
@@ -144,6 +158,16 @@ class MainActivity : ComponentActivity() {
         }
 
         if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) web.loadUrl(START)
+    }
+
+    /** Kleurt de balken boven en onder; bij een licht thema worden de pictogrammen erin donker. De keuze blijft bewaard voor de volgende start. */
+    private fun applyLook(bg: Int, dark: Boolean) {
+        root.setBackgroundColor(bg)
+        web.setBackgroundColor(bg)
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
+        }
     }
 
     override fun onResume() {

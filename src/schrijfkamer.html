@@ -5,26 +5,74 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Pinyon+Script&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: donkere schrijfkamer — vaste kolom links (boek + navigatie), rechts per onderdeel een banner met titel en daaronder het werkblad; op telefoon stapelt alles. */
-:root{
-  --paper:#14110E; --surface:#1D1915; --sunk:#0E0C0A; --ink:#ECE3D2; --muted:#B4A792; --faint:#857969; --line:#362D26;
-  --pencil:#C9A45C; --on-pencil:#1A140D; --wash:#2C241A;
-  --ok:#95BB8B; --warn:#DE9A52; --bad:#E3826F; --scrim:rgb(0 0 0 / .62);
+/* Kleurenthema's: data-theme op <html> kiest de set (setTheme). Alle kleuren in de app komen uit deze variabelen.
+   Nagerekend per thema: ink ≥ 9:1, muted ≥ 5,5:1, faint en accent ≥ 4,5:1 op elk vlak; st0–st4 is één tint van licht naar vol (fase van een hoofdstuk), st5 is "Klaar". */
+:root,[data-theme="kaarslicht"]{color-scheme:dark;
+  --paper:#14110E; --surface:#1D1915; --sunk:#0E0C0A; --ink:#ECE3D2; --muted:#B4A792; --faint:#8F8372; --line:#362D26;
+  --pencil:#C9A45C; --on-pencil:#1A140D; --wash:#2C241A; --ok:#95BB8B; --warn:#E6904E; --bad:#E3826F;
   --banner-a:#2C2219; --banner-b:#0F0C09; --glow:rgb(214 168 92 / .28); --ember:rgb(130 66 28 / .42);
+  --st0:#5E4D2B; --st1:#786136; --st2:#927743; --st3:#AD8D4F; --st4:#C9A45C; --st5:#43B680}
+[data-theme="middernacht"]{color-scheme:dark;
+  --paper:#0D121B; --surface:#151C28; --sunk:#090D14; --ink:#E3E9F3; --muted:#A5B1C5; --faint:#8390A6; --line:#2A3549;
+  --pencil:#8DB4EA; --on-pencil:#0B1524; --wash:#1D2B42; --ok:#86C79B; --warn:#E2A661; --bad:#EE8D83;
+  --banner-a:#1A2B47; --banner-b:#0A0E17; --glow:rgb(122 168 240 / .26); --ember:rgb(52 60 150 / .45);
+  --st0:#3F526C; --st1:#52698A; --st2:#6581A9; --st3:#799AC9; --st4:#8DB4EA; --st5:#6CC67E}
+[data-theme="dennenbos"]{color-scheme:dark;
+  --paper:#0D1410; --surface:#141E19; --sunk:#080E0B; --ink:#E4EBDF; --muted:#A8B6A6; --faint:#829384; --line:#2A3B31;
+  --pencil:#BCC878; --on-pencil:#141A0B; --wash:#203028; --ok:#74CBA4; --warn:#E5A55C; --bad:#EC8B78;
+  --banner-a:#1C3226; --banner-b:#090F0C; --glow:rgb(176 196 104 / .22); --ember:rgb(24 92 74 / .5);
+  --st0:#4E542E; --st1:#686F3F; --st2:#838C51; --st3:#9FA964; --st4:#BCC878; --st5:#2FB79C}
+[data-theme="bordeaux"]{color-scheme:dark;
+  --paper:#170D10; --surface:#221417; --sunk:#10080A; --ink:#F1E4DF; --muted:#C3A9A6; --faint:#A08583; --line:#43292E;
+  --pencil:#DDB184; --on-pencil:#21110D; --wash:#3A2025; --ok:#9CC08F; --warn:#F0934F; --bad:#F58A82;
+  --banner-a:#4A1A25; --banner-b:#14090C; --glow:rgb(224 150 110 / .26); --ember:rgb(140 24 48 / .5);
+  --st0:#5F4A35; --st1:#7C6247; --st2:#9C7C5B; --st3:#BC966F; --st4:#DDB184; --st5:#5BB97C}
+[data-theme="schemering"]{color-scheme:dark;
+  --paper:#120F1A; --surface:#1B1726; --sunk:#0B0912; --ink:#EAE5F3; --muted:#B3AAC6; --faint:#9187A6; --line:#363047;
+  --pencil:#BBA5EE; --on-pencil:#181026; --wash:#2B2442; --ok:#8FCBA3; --warn:#E6A965; --bad:#F08E97;
+  --banner-a:#33264F; --banner-b:#0D0A14; --glow:rgb(188 150 250 / .24); --ember:rgb(170 60 110 / .34);
+  --st0:#54496C; --st1:#6C5F8B; --st2:#8676AB; --st3:#A08DCC; --st4:#BBA5EE; --st5:#74C98C}
+[data-theme="grafiet"]{color-scheme:dark;
+  --paper:#121314; --surface:#1B1D1F; --sunk:#0B0C0D; --ink:#E9EAEA; --muted:#AEB2B5; --faint:#8A8F93; --line:#313539;
+  --pencil:#7CC5BF; --on-pencil:#0A1817; --wash:#1F2F2F; --ok:#A2CC86; --warn:#E3A75F; --bad:#EC8A7F;
+  --banner-a:#26302F; --banner-b:#0D0F10; --glow:rgb(124 197 191 / .2); --ember:rgb(60 74 90 / .5);
+  --st0:#355754; --st1:#45716D; --st2:#578C88; --st3:#69A8A3; --st4:#7CC5BF; --st5:#AACB42}
+[data-theme="perkament"]{color-scheme:light;
+  --paper:#F1E8D7; --surface:#FBF6EA; --sunk:#E8DDC7; --ink:#2D251A; --muted:#5F523D; --faint:#73644D; --line:#D8CAAE;
+  --pencil:#875417; --on-pencil:#FFFAEF; --wash:#F1E2C1; --ok:#346237; --warn:#9E3E0A; --bad:#A32E2E;
+  --banner-a:#EBDCBB; --banner-b:#D8C49B; --glow:rgb(255 246 218 / .85); --ember:rgb(178 112 48 / .28);
+  --st0:#C5A688; --st1:#B5916E; --st2:#A67C53; --st3:#976837; --st4:#875417; --st5:#2C8440}
+[data-theme="daglicht"]{color-scheme:light;
+  --paper:#F2F4F7; --surface:#FFFFFF; --sunk:#E7EBF0; --ink:#1B222C; --muted:#4C5867; --faint:#616D7C; --line:#D5DBE3;
+  --pencil:#2A5DB0; --on-pencil:#FFFFFF; --wash:#E3ECFA; --ok:#2A7045; --warn:#97520A; --bad:#B53131;
+  --banner-a:#DDE7F6; --banner-b:#BFD0EA; --glow:rgb(255 255 255 / .85); --ember:rgb(84 130 210 / .24);
+  --st0:#94B3E4; --st1:#799DD8; --st2:#5F88CB; --st3:#4573BD; --st4:#2A5DB0; --st5:#2E8B57}
+[data-theme="lavendel"]{color-scheme:light;
+  --paper:#F4F0F9; --surface:#FEFCFF; --sunk:#E9E2F2; --ink:#2A2136; --muted:#594D6B; --faint:#6D6080; --line:#DBD0E8;
+  --pencil:#6B459F; --on-pencil:#FFFFFF; --wash:#EBE0F8; --ok:#2F6F4C; --warn:#99500C; --bad:#B02E47;
+  --banner-a:#E6DAF5; --banner-b:#CBB8E6; --glow:rgb(255 250 255 / .85); --ember:rgb(200 110 160 / .24);
+  --st0:#B9A7DC; --st1:#A58ECD; --st2:#9176BE; --st3:#7E5EAE; --st4:#6B459F; --st5:#2F8B5C}
+:root{
+  --shade:rgb(0 0 0 / .45); --scrim:rgb(0 0 0 / .62); --tshadow:0 2px 18px rgb(0 0 0 / .6); --af:.66;
+  --hair:color-mix(in srgb,var(--pencil) 45%,var(--line));
   --f-ui:"Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-ms:"Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --f-display:"Cormorant Garamond", "Iowan Old Style", Georgia, serif;
   --f-script:"Pinyon Script", "Snell Roundhand", "Apple Chancery", cursive;
   --f-num:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --r:10px;
-  color-scheme:dark;
 }
+[data-theme="perkament"]:root,[data-theme="daglicht"]:root,[data-theme="lavendel"]:root{--shade:rgb(60 45 30 / .2); --scrim:rgb(40 32 24 / .45); --tshadow:none; --af:.76}
 html,body{height:100%}
-body{background:var(--paper);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html{scrollbar-color:color-mix(in srgb,var(--faint) 60%,transparent) transparent}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
 *{box-sizing:border-box}
 button,input,select,textarea{font:inherit;color:inherit}
 [hidden]{display:none !important}
 .btn:disabled{opacity:.55;cursor:default}
+::selection{background:color-mix(in srgb,var(--pencil) 38%,transparent)}
+.chlist,.rwref,.modal,.frlist,.hmwrap,.tabs,.side,.hlpop q{scrollbar-width:thin}
 :focus-visible{outline:2px solid var(--pencil);outline-offset:2px}
 h1,h2,h3{margin:0;text-wrap:balance}
 p{margin:0}
@@ -32,7 +80,7 @@ p{margin:0}
 
 /* ---------- shell ---------- */
 .app{display:grid;grid-template-columns:220px minmax(0,1fr);gap:32px;min-height:100%;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+  padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));padding-block:0}
 .side{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;height:calc(100dvh - env(safe-area-inset-top,0px));
   padding-block:22px;display:flex;flex-direction:column;gap:20px;overflow:auto}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.01em}
@@ -45,22 +93,28 @@ nav.nav{display:flex;flex-direction:column;gap:2px}
   padding:7px 10px;border-radius:7px;cursor:pointer;color:var(--muted);font-weight:500}
 .nav button:hover{background:var(--sunk);color:var(--ink)}
 .nav button.on{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
-.nav .cnt{font-family:var(--f-num);font-size:11px;color:var(--faint)}
+.nav .cnt{font-family:var(--f-num);font-size:11px;color:var(--faint);margin-left:auto}
+.ico svg,.nicon svg{display:block;width:100%;height:100%}
 .sidefoot{margin-top:auto;display:grid;gap:12px}
 .sync{font-size:12px;color:var(--muted);display:grid;gap:4px}
 .sidetoggle{margin-left:auto;padding:2px 8px;font-size:15px}
-.nav .nicon,.sidebtns .ico{display:none}
+.sidebtns .ico{width:16px;height:16px;flex:none}
 @media (min-width:901px){
+  .sidetop{display:grid;gap:18px}
+  .nav button{justify-content:flex-start;gap:11px}
+  .nav .nicon{width:18px;height:18px;flex:none;color:var(--faint)}
+  .nav button:hover .nicon{color:var(--muted)}
+  .nav button.on .nicon{color:var(--pencil)}
+  .sidebtns .btn{justify-content:flex-start;gap:11px;padding-inline:10px}
+  .row.sidebtns{flex-direction:column;align-items:stretch}
   body.navmini .app{grid-template-columns:52px minmax(0,1fr);gap:20px}
   body.navmini .side{padding-inline:0;align-items:center}
   body.navmini .brand{flex-direction:column;gap:8px}
   body.navmini .bname,body.navmini .pickwrap,body.navmini .nav .nlab,body.navmini .nav .cnt,body.navmini .sessbox,body.navmini .sync .where,body.navmini .sync span:not(.led),body.navmini .sidebtns .lab{display:none}
   body.navmini .sidetoggle{margin:0}
   body.navmini .nav button{justify-content:center;padding:8px}
-  body.navmini .nav .nicon{display:block;width:20px;height:20px}
-  body.navmini .nav .nicon svg{width:20px;height:20px}
-  body.navmini .sidebtns{flex-direction:column}
-  body.navmini .sidebtns .ico{display:inline;font-size:16px}
+  body.navmini .nav .nicon{width:20px;height:20px}
+  body.navmini .sidebtns .ico{width:18px;height:18px}
 }
 @media (max-width:900px){.side .sidetoggle{display:none}}
 .sync .row{display:flex;align-items:center;gap:7px}
@@ -80,16 +134,17 @@ main{min-width:0;padding-block:26px 72px}
 .btn.ghost:hover{background:var(--sunk);color:var(--ink)}
 .btn.danger{color:var(--bad)}
 .btn.armed{background:var(--bad);color:var(--surface);border-color:transparent}
+.btn.on{background:var(--wash);border-color:var(--hair);color:var(--pencil)}
 .btn.sm{padding:4px 9px;font-size:13px}
 .btn.icon{padding:6px 9px}
-input[type=text],input[type=number],input[type=date],input[type=url],select,textarea{
+input[type=text],input[type=number],input[type=date],input[type=url],input[type=search],input[type=password],input[type=email],select,textarea{
   width:100%;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;line-height:1.45}
 textarea{resize:vertical}
 textarea.grow{resize:none;overflow:hidden}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pencil);box-shadow:0 0 0 3px var(--wash)}
 ::placeholder{color:var(--faint)}
 .form{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
-.field{grid-column:1/-1;display:grid;gap:5px;min-width:0}
+.field{grid-column:1/-1;display:grid;gap:5px;min-width:0;align-content:start}
 .field.half{grid-column:auto}
 .field>label{font-size:13px;font-weight:600}
 .hint{font-size:12.5px;color:var(--muted);margin-top:-3px}
@@ -99,13 +154,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pencil);
 .eyebrow{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--pencil);margin-bottom:6px}
 .vh h1{font-family:var(--f-display);font-weight:700;font-size:clamp(32px,4.4vw,46px);line-height:1.02;letter-spacing:0}
 .vh .sub{color:var(--muted);margin-top:8px;max-width:62ch}
+.vh .sub:first-child{margin-top:0}
+.asub{color:var(--muted);max-width:75ch;margin:-4px 0 16px}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;min-width:0}
 .panel h2{font-size:14px;font-weight:650;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .panel h2 .aside{font-weight:500;color:var(--faint);font-size:12.5px}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--sunk);color:var(--muted);white-space:nowrap}
-.dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none;display:inline-block}
-.st-0,.st-1{color:var(--faint)} .st-2,.st-3{color:var(--warn)} .st-4{color:var(--pencil)} .st-5{color:var(--ok)}
-.meter{height:6px;border-radius:99px;background:var(--sunk);overflow:hidden}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block;box-shadow:inset 0 0 0 1.5px currentColor;background:conic-gradient(currentColor var(--vol,0%),transparent 0)}
+.st-0{color:var(--st0);--vol:0%} .st-1{color:var(--st1);--vol:20%} .st-2{color:var(--st2);--vol:40%} .st-3{color:var(--st3);--vol:60%} .st-4{color:var(--st4);--vol:80%} .st-5{color:var(--st5);--vol:100%}
+.meter{position:relative;height:6px;border-radius:99px;background:var(--sunk);overflow:hidden}
 .meter>i{display:block;height:100%;background:var(--pencil);border-radius:inherit}
 .meter.ok>i{background:var(--ok)}
 .empty{border:1px dashed var(--line);border-radius:var(--r);padding:28px;text-align:center;color:var(--muted);display:grid;gap:12px;justify-items:center}
@@ -120,17 +177,17 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pencil);
 .stat{display:grid;gap:8px;align-content:start}
 .stat .k{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
 .stat .v{font-family:var(--f-num);font-size:28px;font-weight:500;letter-spacing:-.02em;line-height:1.1}
-.stat .v small{font-size:13px;color:var(--faint);font-weight:400;letter-spacing:0}
+.stat .v small{font-size:13px;color:var(--faint);font-weight:400;letter-spacing:0;white-space:nowrap}
 .stat .s{font-size:13px;color:var(--muted)}
 .grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
 .stack{display:grid;gap:16px;min-width:0}
 .resume blockquote{margin:0 0 14px;font-family:var(--f-ms);font-size:17px;line-height:1.6;color:var(--muted);border-left:2px solid var(--line);padding-left:14px}
 .resume h3{font-family:var(--f-ms);font-weight:500;font-size:22px;margin-bottom:4px}
 .chart .plot{position:relative;height:120px;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;align-items:end;border-bottom:1px solid var(--line)}
-.chart .bar{background:var(--wash);border-radius:3px 3px 0 0;min-height:2px}
+.chart .bar{background:color-mix(in srgb,var(--pencil) 34%,var(--surface));border-radius:4px 4px 0 0;min-height:2px;width:min(24px,100%);justify-self:center}
 .chart .bar.met{background:var(--pencil)}
 .chart .bar.today{box-shadow:inset 0 0 0 1.5px var(--pencil)}
-.chart .goal{position:absolute;left:0;right:0;border-top:1px dashed var(--faint);pointer-events:none}
+.chart .goal{position:absolute;left:0;right:0;border-top:1.5px dashed var(--faint);pointer-events:none}
 .chart .goal span{position:absolute;right:0;top:-18px;font-size:11px;color:var(--faint);background:var(--surface);padding-left:4px}
 .chart .xl{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;font-size:11px;color:var(--faint);text-align:center;margin-top:6px}
 .pipe{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--sunk);margin-bottom:12px;gap:2px}
@@ -146,7 +203,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pencil);
 .idea{font-family:var(--f-ms);font-size:17px;line-height:1.55}
 
 /* ---------- manuscript ---------- */
-.ms{display:grid;grid-template-columns:240px minmax(0,1fr);gap:22px;align-items:start}
+.ms{display:grid;grid-template-columns:clamp(240px,18vw,330px) minmax(0,1fr);gap:22px;align-items:start}
 .chlist{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);max-height:calc(100dvh - 40px);overflow:auto;display:grid;gap:10px}
 .chlist ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 .chi{width:100%;display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;gap:8px;align-items:center;text-align:left;border:0;background:transparent;
@@ -156,6 +213,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pencil);
 .chi .chn{font-family:var(--f-num);font-size:12px;color:var(--faint)}
 .chi .cht{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
 .chi .chw{font-family:var(--f-num);font-size:11.5px;color:var(--faint)}
+@media (min-width:901px) and (max-width:1640px){ .chlist>.row .lbl{display:none} }
 .chsum{font-size:12.5px;color:var(--muted);padding:8px;border-top:1px solid var(--line)}
 .edtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .edtools select,.edtools input{width:auto;padding:6px 8px;font-size:13.5px}
@@ -169,8 +227,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pencil);
 .synhr{border:0;border-top:1px solid var(--line);margin:22px 0}
 textarea.prose{font-family:var(--f-ms);font-size:19px;line-height:1.75;border:0;background:transparent;width:100%;min-height:55vh;padding:0 0 40px;box-shadow:none !important;hyphens:auto}
 textarea.prose:focus{box-shadow:none}
-.edfoot{position:sticky;bottom:0;margin-inline:calc(-1 * clamp(16px,6vw,72px));padding:10px clamp(16px,6vw,72px) calc(10px + env(safe-area-inset-bottom,0px));
+/* de statusregel loopt over de volle breedte van het blad; de inhoud lijnt uit met de tekst */
+.edfoot{position:sticky;bottom:0;z-index:2;margin-inline:calc(-1 * clamp(16px,6vw,72px));padding:10px calc(clamp(16px,6vw,72px) + max(0px,(100% - 81.6ch) / 2)) calc(10px + env(safe-area-inset-bottom,0px));
   background:var(--surface);border-top:1px solid var(--line);border-radius:0 0 var(--r) var(--r);display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:12.5px;color:var(--muted)}
+.sheet.rw .edfoot{padding-inline:clamp(16px,6vw,72px)}
 .edfoot b{font-family:var(--f-num);font-weight:500;color:var(--ink)}
 .edfoot .meter{width:90px}
 .sprint{color:var(--pencil);font-family:var(--f-num)}
@@ -179,16 +239,24 @@ body.focus .app{grid-template-columns:minmax(0,1fr)}
 /* Focusmodus: de knoppen (Naslag, sessie, sprint, Focus uit) blijven bovenaan staan tijdens het scrollen. */
 @media (min-width:901px){
   body.focus .edtools{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--paper);padding-block:10px;margin-top:-10px}
-  body.focus .rwref{top:calc(env(safe-area-inset-top,0px) + 68px);max-height:calc(100vh - env(safe-area-inset-top,0px) - 152px)}
+  body.focus .rwref{top:calc(env(safe-area-inset-top,0px) + 68px);max-height:calc(100vh - env(safe-area-inset-top,0px) - 190px)}
+}
+/* In de focusmodus houden de knoppen zich stil tot je ze nodig hebt. */
+body.focus .edtools [data-act="rwStart"]{display:none}
+@media (hover:hover) and (min-width:901px){
+  body.focus .edtools>*{opacity:.4;transition:opacity .2s}
+  body.focus .edtools:hover>*,body.focus .edtools:focus-within>*{opacity:1}
 }
 .rwgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,3vw,48px);align-items:start}
 .sheet.rw .inner{max-width:none}
-/* Niet hoger dan wat boven de 72px ondermarge van de pagina past, anders duwt het einde van de pagina de naslag omhoog. */
-.rwref{position:sticky;top:12px;max-height:calc(100vh - 96px);overflow:auto;padding:0 6px 24px 0;scrollbar-width:thin}
-.rwhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;position:sticky;top:0;background:var(--surface);padding:2px 0 10px;z-index:1}
+@media (min-width:901px){.sheet.rw input.ch-title{font-size:clamp(22px,2vw,34px)}}
+@media (min-width:901px) and (max-height:850px){.sheet{padding-top:30px}}
+/* Niet hoger dan wat boven de statusregel en de 72px ondermarge van de pagina past, anders duwt het einde van de pagina de naslag omhoog. */
+.rwref{position:sticky;top:12px;max-height:calc(100vh - 134px);overflow:auto;padding:0 6px 24px 0;scrollbar-width:thin}
+.rwhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;position:sticky;top:0;background:var(--blad,var(--surface));padding:2px 0 10px;z-index:1}
 .rwhead .lbl{margin:0}
 .rwhead #rw-ver{flex:1 1 100%}
-.reftabs{display:flex;gap:2px;flex-wrap:wrap;position:sticky;top:0;z-index:2;background:var(--surface);padding:0 0 10px;margin:0 0 4px;border-bottom:1px solid var(--line)}
+.reftabs{display:flex;gap:2px;flex-wrap:wrap;position:sticky;top:0;z-index:2;background:var(--blad,var(--surface));padding:0 0 10px;margin:0 0 4px;border-bottom:1px solid var(--line)}
 .reftabs button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:600;padding:6px 10px;border-radius:7px;cursor:pointer}
 .reftabs button:hover{background:var(--sunk);color:var(--ink)}.reftabs button.on{background:var(--sunk);color:var(--pencil)}
 .rwref .rwhead{position:static}
@@ -214,15 +282,16 @@ body.focus .rwedit{display:none}
 .rwtips ol{margin:8px 0 2px;padding-left:18px;display:grid;gap:5px}
 .rwp{font-family:var(--f-ms);font-size:15.5px;line-height:1.65;color:var(--muted);margin:0 0 4px;padding:8px 10px 8px 12px;border-left:2px solid transparent;border-radius:0 8px 8px 0;cursor:pointer;transition:background .15s,color .15s}
 .rwp:hover{background:var(--sunk);border-left-color:var(--line)}
-.rwp.done{color:var(--faint);opacity:.55;border-left-color:var(--ok)}
+.rwp.done{color:var(--muted);opacity:var(--af);border-left-color:var(--ok)}
 .rwp.done::before{content:'✓ ';color:var(--ok);font-family:var(--f-ui,inherit);font-size:12px}
 .rwp em{color:var(--ink);font-style:italic}.rwp.done em{color:inherit}
 .rwwho{display:block;font-family:var(--f-num);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--pencil)}
 .chi.rwing .chn{color:var(--pencil)}
 .portrait img,.dimg img,.bacard img,.cover img,img.ovcover{cursor:zoom-in}
-#lightbox{position:fixed;inset:0;z-index:60;background:rgba(8,7,6,.92);display:grid;grid-template-rows:auto minmax(0,1fr)}
+#lightbox{position:fixed;inset:0;z-index:60;background:rgb(8 7 6 / .92);display:grid;grid-template-rows:auto minmax(0,1fr)}
 #lightbox[hidden]{display:none}
-.lbbar{display:flex;align-items:center;gap:8px;padding:10px 16px;color:var(--ink);font-size:14px}
+.lbbar{display:flex;align-items:center;gap:8px;padding:10px 16px;color:#ECE3D2;font-size:14px}
+.lbbar .btn{color:var(--ink)}
 .lbbar .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lbimg{overflow:auto;display:grid;place-items:center;padding:0 16px 16px}
 .lbimg img{max-width:100%;max-height:calc(100vh - 80px);object-fit:contain;cursor:zoom-in;border-radius:6px}
@@ -231,17 +300,19 @@ body.focus .rwedit{display:none}
 body.focus .chbeats{display:none}
 body.focus .rwhead .btn,body.focus .rwchips{display:none}
 body.focus .ms{grid-template-columns:minmax(0,1fr)}
-body.focus .sheet{border-color:transparent;background:transparent}
+body.focus .sheet{border-color:transparent;background:transparent;--blad:var(--paper)}
 body.focus .edfoot{background:var(--paper)}
 
 /* ---------- plot ---------- */
-.tl{position:relative;height:38px;background:var(--sunk);border-radius:6px;overflow:hidden;margin-bottom:10px}
+.tl{position:relative;container-type:inline-size;height:38px;background:var(--sunk);border-radius:6px;overflow:hidden;margin-bottom:10px}
 .tl .seg{position:absolute;top:0;bottom:0;background:var(--wash);border-right:2px solid var(--surface)}
 .tl .seg:nth-child(even){background:color-mix(in srgb,var(--pencil) 30%,var(--wash))}
 .tl .tick{position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--pencil)}
 .tl .tick b{position:absolute;top:50%;left:-9px;transform:translateY(-50%);width:18px;height:18px;border-radius:50%;background:var(--pencil);color:var(--on-pencil);font:600 10px/18px var(--f-num);text-align:center}
+@supports (width:1cqw){.tl .tick b{left:clamp(1px - var(--p)*1cqw,-10px,100cqw - var(--p)*1cqw - 21px)}}
 .tlx{display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint);font-family:var(--f-num)}
 .beats{display:grid;gap:10px}
+@media (min-width:1500px){ .beats{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start} .beats>:not(.beat){grid-column:1/-1} }
 .beat{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:start}
 .beat .pct{font-family:var(--f-num);font-size:13px;color:var(--pencil);padding-top:9px;text-align:right}
 .beat .bn{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -264,6 +335,7 @@ body.focus .edfoot{background:var(--paper)}
 .card .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .d{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .mono.sq{border-radius:8px}
+@media (min-width:1500px){ .entform .field:not(.half){grid-column:auto} .entform .field.half + .field:not(.half){grid-column-start:1} }
 .entform .formhead{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 .entform .formhead .mono{width:46px;height:46px;font-size:22px}
 .entform .formhead h2{font-family:var(--f-display);font-weight:700;font-size:28px;margin:0;display:block}
@@ -274,10 +346,11 @@ body.focus .edfoot{background:var(--paper)}
 .capture .src{grid-column:1/2}
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
 .filters button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;color:var(--muted)}
-.filters button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.filters button:hover{border-color:var(--faint);color:var(--ink)}
+.filters button.on{background:var(--wash);color:var(--pencil);border-color:var(--hair);font-weight:600}
 .notes{columns:3 250px;column-gap:14px}
 .note{break-inside:avoid;margin-bottom:14px;display:grid;gap:8px;padding:14px}
-.note.done{opacity:.6}
+.note.done{opacity:var(--af)}
 .note .nh{display:flex;align-items:center;gap:8px}
 .note textarea{border:0;background:transparent;padding:0;font-family:var(--f-ms);font-size:16.5px;line-height:1.5;box-shadow:none !important}
 .note .src{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
@@ -294,7 +367,7 @@ body.focus .edfoot{background:var(--paper)}
 /* ---------- voortgang ---------- */
 .stats.six{grid-template-columns:repeat(6,minmax(0,1fr))}
 .hmwrap{overflow-x:auto;padding-bottom:4px}
-.hm{display:grid;grid-template-columns:24px repeat(18,14px);grid-template-rows:16px repeat(7,14px);gap:3px;font-size:10.5px;color:var(--faint);width:max-content}
+.hm{display:grid;grid-template-columns:24px;grid-auto-columns:14px;grid-template-rows:16px repeat(7,14px);gap:3px;font-size:10.5px;color:var(--faint);width:max-content}
 .hm .ml{grid-row:1;white-space:nowrap;overflow:visible}
 .hm .dl{grid-column:1;line-height:14px}
 .hc{width:14px;height:14px;border-radius:3px;background:var(--sunk)}
@@ -305,9 +378,13 @@ body.focus .edfoot{background:var(--paper)}
 .hc.fut{background:transparent}
 .hmleg{display:flex;gap:4px;align-items:center;font-size:11.5px;color:var(--faint);margin-top:10px}
 .chbars{display:grid;gap:10px}
-.chbar{display:grid;grid-template-columns:minmax(0,1fr) 120px 72px;gap:12px;align-items:center;font-size:13.5px}
+.chbar{display:grid;grid-template-columns:minmax(0,300px) minmax(60px,1fr) 12ch;gap:16px;align-items:center;font-size:13.5px}
+.chbars.kort .chbar{grid-template-columns:76px minmax(60px,1fr) 10ch}
 .chbar .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chbar .n{text-align:right;font-family:var(--f-num);font-size:12.5px;color:var(--muted)}
+.chbar .n{text-align:right;font-family:var(--f-num);font-size:12.5px;color:var(--muted);white-space:nowrap}
+.chbar .n small{font-size:inherit;color:var(--faint)}
+.chbar .meter{overflow:visible}
+.chbar .doel{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--muted)}
 
 /* ---------- publicatie ---------- */
 .checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -331,14 +408,37 @@ body.focus .edfoot{background:var(--paper)}
 /* ---------- modal / toast ---------- */
 .modal-back{position:fixed;inset:0;background:var(--scrim);display:grid;place-items:center;z-index:50;
   padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.modal{width:min(520px,100%);padding:22px;display:grid;gap:18px;box-shadow:0 20px 60px rgb(0 0 0 / .2)}
-.modal h2{font-family:var(--f-display);font-weight:700;font-size:28px;margin:0;display:block}
+.modal{width:min(520px,100%);padding:22px;display:grid;gap:18px;box-shadow:0 20px 60px var(--shade);overscroll-behavior:contain}
+.modal h2{font-family:var(--f-display);font-weight:700;font-size:28px;margin:0;display:block;padding-right:44px}
+/* sluitknop: blijft rechtsboven staan, ook als je in het venster scrolt */
+.mx{position:sticky;top:-6px;z-index:5;justify-self:end;width:36px;height:36px;margin:-8px -8px -46px 0;display:grid;place-items:center;border:1px solid transparent;border-radius:50%;
+  background:var(--surface);color:var(--muted);font-size:15px;line-height:1;cursor:pointer}
+.modal>.mx+*{margin-top:-18px}
+.mx:hover{border-color:var(--line);color:var(--ink)}
+.setsec{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.setsec:first-of-type{border-top:0;padding-top:0}
+.setsec .subh{margin:0}
+/* themakiezer: elk plaatje gebruikt de kleuren van zijn eigen thema (data-theme) */
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
+.thc{position:relative;display:grid;gap:6px;cursor:pointer;font-size:13px;color:var(--muted);text-align:center}
+.thc input{position:absolute;opacity:0;width:1px;height:1px}
+.thp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 9px;align-content:center;align-items:center;height:78px;padding:10px 12px;border-radius:10px;background:var(--paper);border:1px solid var(--line);overflow:hidden}
+.thp b{grid-row:1/4;font-family:var(--f-display);font-size:32px;line-height:1;color:var(--ink)}
+.thp i{display:block;height:5px;border-radius:3px;background:var(--muted);opacity:.7}
+.thp i.a{background:var(--pencil);opacity:1;width:62%}
+.thp i.c{width:80%}
+.thc:hover .thp{border-color:var(--faint)}
+.thc input:checked+.thp{outline:2px solid var(--pencil);outline-offset:2px}
+.thc input:focus-visible+.thp{outline:3px solid var(--pencil);outline-offset:2px}
+.thc input:checked~.thn{color:var(--ink);font-weight:650}
+.thc input:checked~.thn::before{content:"✓ ";color:var(--pencil)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--paper);
-  padding:10px 16px;border-radius:9px;font-size:14px;z-index:60;max-width:calc(100% - 32px);box-shadow:0 8px 30px rgb(0 0 0 / .18)}
+  padding:10px 16px;border-radius:9px;font-size:14px;z-index:120;max-width:calc(100% - 32px);box-shadow:0 8px 30px var(--shade)}
 
 /* ---------- sessies ---------- */
 .sessbox{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:13px}
 .sessbox .btn{width:100%}
+.sessbox.leeg{border:0;padding:0;background:transparent}
 .sessclock{font-family:var(--f-num);font-size:12.5px;color:var(--pencil)}
 .nextnote{background:var(--wash);border-radius:8px;padding:10px 12px;margin-bottom:14px;display:grid;gap:2px}
 .nextnote .lbl{margin:0;color:var(--pencil)}
@@ -356,8 +456,8 @@ body.focus .edfoot{background:var(--paper)}
 .sess summary{display:grid;grid-template-columns:minmax(0,1fr) 64px 76px 84px 84px;gap:10px;align-items:center;padding:9px 4px;cursor:pointer;font-size:13.5px;list-style:none;border-top:1px solid var(--line)}
 .sess summary::-webkit-details-marker{display:none}
 .sess summary:hover{background:var(--sunk)}
-.sess .sw{color:var(--pencil)}
-.sess .num{text-align:right;font-size:12.5px}
+.sess .tempo{color:var(--pencil)}
+.sess .num{text-align:right;font-size:12.5px;white-space:nowrap}
 .refl{padding:4px 4px 12px;display:grid;gap:6px;font-size:13.5px;color:var(--muted);justify-items:start}
 .refl b{color:var(--ink);font-weight:600}
 .stuck{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:13.5px}
@@ -366,23 +466,39 @@ body.focus .edfoot{background:var(--paper)}
 .subh{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 10px}
 
 /* ---------- banners ---------- */
-.bannerwrap{position:relative;margin-bottom:46px}
-.banner{position:relative;height:clamp(124px,19vw,200px);border-radius:var(--r);overflow:hidden;
+.bannerwrap{position:relative;margin-bottom:40px}
+.banner{position:relative;height:clamp(124px,12vw,190px);border-radius:var(--r);overflow:hidden;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 220' preserveAspectRatio='xMidYMid slice' fill='none' stroke='%23C9A45C'%3E%3Cpath d='M-20 170C110 70 230 210 360 120S600 30 920 140' stroke-opacity='.32'/%3E%3Cpath d='M-20 195C130 105 250 225 380 150S620 70 920 170' stroke-opacity='.16'/%3E%3Cpath d='M-20 60C90 120 180 20 300 70' stroke-opacity='.14'/%3E%3Cg stroke-opacity='.3'%3E%3Ccircle cx='720' cy='82' r='44'/%3E%3Ccircle cx='720' cy='82' r='60' stroke-opacity='.45'/%3E%3Cpath d='M720 22v120M660 82h120M678 40l84 84M762 40l-84 84' stroke-opacity='.5'/%3E%3Cpath d='M720 46l7 36-7 36-7-36z' fill='%23C9A45C' fill-opacity='.18'/%3E%3C/g%3E%3Cg fill='%23C9A45C' fill-opacity='.35' stroke='none'%3E%3Ccircle cx='140' cy='40' r='1.3'/%3E%3Ccircle cx='420' cy='30' r='1'/%3E%3Ccircle cx='560' cy='190' r='1.2'/%3E%3Ccircle cx='840' cy='180' r='1'/%3E%3Ccircle cx='260' cy='150' r='.9'/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat,
     radial-gradient(90% 150% at var(--gx,72%) 15%, var(--glow), transparent 60%),
     radial-gradient(70% 120% at 8% 110%, var(--ember), transparent 62%),
     linear-gradient(160deg,var(--banner-a),var(--banner-b));
   box-shadow:inset 0 0 0 1px var(--line)}
-.banner.img{background:var(--img) center/cover no-repeat,var(--banner-b)}
+/* de tekening ligt als masker over een vlak in de accentkleur, zodat ze met het thema meekleurt */
+.banner:not(.img)::before{content:"";position:absolute;inset:0;background:var(--pencil);-webkit-mask:var(--lijnen) center/cover no-repeat;mask:var(--lijnen) center/cover no-repeat;
+  --lijnen:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 220' preserveAspectRatio='xMidYMid slice' fill='none' stroke='%23000'%3E%3Cpath d='M-20 170C110 70 230 210 360 120S600 30 920 140' stroke-opacity='.32'/%3E%3Cpath d='M-20 195C130 105 250 225 380 150S620 70 920 170' stroke-opacity='.16'/%3E%3Cpath d='M-20 60C90 120 180 20 300 70' stroke-opacity='.14'/%3E%3Cg stroke-opacity='.3'%3E%3Ccircle cx='720' cy='82' r='44'/%3E%3Ccircle cx='720' cy='82' r='60' stroke-opacity='.45'/%3E%3Cpath d='M720 22v120M660 82h120M678 40l84 84M762 40l-84 84' stroke-opacity='.5'/%3E%3Cpath d='M720 46l7 36-7 36-7-36z' fill='%23000' fill-opacity='.18'/%3E%3C/g%3E%3Cg fill='%23000' fill-opacity='.35' stroke='none'%3E%3Ccircle cx='140' cy='40' r='1.3'/%3E%3Ccircle cx='420' cy='30' r='1'/%3E%3Ccircle cx='560' cy='190' r='1.2'/%3E%3Ccircle cx='840' cy='180' r='1'/%3E%3Ccircle cx='260' cy='150' r='.9'/%3E%3C/g%3E%3C/svg%3E")}
+.banner.img{background:var(--img) center/cover no-repeat,var(--banner-b);--bink:#F5EEE0;--baccent:#EBD3A2;--tshadow:0 2px 18px rgb(0 0 0 / .6)}
 .banner.img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(0 0 0 / .15),rgb(0 0 0 / .5))}
 .banner .bt{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;z-index:1;padding-inline:16px}
-.btitle{font-family:var(--f-display);font-weight:700;font-size:clamp(34px,6vw,66px);line-height:.95;color:var(--ink);text-shadow:0 2px 18px rgb(0 0 0 / .6)}
-.bscript{font-family:var(--f-script);font-size:clamp(20px,2.6vw,30px);color:var(--pencil);margin-top:2px;text-shadow:0 2px 12px rgb(0 0 0 / .7)}
-.bico{position:absolute;left:26px;bottom:-30px;width:62px;height:62px;display:grid;place-items:center;color:var(--ink);z-index:2;filter:drop-shadow(0 3px 8px rgb(0 0 0 / .6))}
-.bico svg{width:46px;height:46px}
+.btitle{font-family:var(--f-display);font-weight:700;font-size:clamp(34px,4.6vw,60px);line-height:.95;color:var(--bink,var(--ink));text-shadow:var(--tshadow)}
+.bscript{font-family:var(--f-script);font-size:clamp(20px,2.2vw,29px);color:var(--baccent,var(--pencil));margin-top:2px;text-shadow:var(--tshadow)}
+.bico{position:absolute;left:22px;bottom:-24px;width:50px;height:50px;display:grid;place-items:center;border-radius:50%;background:var(--surface);border:1px solid var(--line);color:var(--pencil);z-index:2}
+.bico svg{width:26px;height:26px}
+/* Manuscript: een smalle strook, zodat je tekst hoog op het scherm begint */
+@media (min-width:901px){
+  .bannerwrap.v-manuscript{margin-bottom:18px}
+  .v-manuscript .banner{height:76px}
+  .v-manuscript .bt{display:flex;align-items:center;justify-content:flex-start;gap:16px;padding-inline:88px 20px}
+  .v-manuscript .btitle{font-size:36px}
+  .v-manuscript .bscript{font-size:25px;margin:6px 0 0}
+  .v-manuscript .bico{left:20px;top:13px;bottom:auto}
+  .v-manuscript .bedit{bottom:auto;top:50%;transform:translateY(-50%)}
+  /* Overzicht: je omslag leunt tegen de banner aan */
+  .v-overzicht.omslag{margin-bottom:22px}
+  .v-overzicht.omslag .bico{display:none}
+  .v-overzicht.omslag + .vh .ovcover{width:112px;margin-top:-74px;outline:4px solid var(--paper);z-index:2;position:relative}
+}
 .bedit{position:absolute;right:12px;bottom:12px;z-index:2;display:flex;gap:6px;opacity:0;transition:opacity .15s}
-.bedit .btn{background:rgb(20 16 12 / .78);border-color:rgb(255 255 255 / .12);color:var(--ink)}
+.bedit .btn{background:rgb(20 16 12 / .78);border-color:rgb(255 255 255 / .16);color:#ECE3D2}
 .bannerwrap:hover .bedit,.bannerwrap:focus-within .bedit{opacity:1}
 @media (hover:none){.bedit{opacity:1}}
 body.focus .bannerwrap{display:none}
@@ -398,7 +514,8 @@ body.focus .bannerwrap{display:none}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
 .seg button{border:0;background:transparent;padding:6px 12px;font-size:13.5px;cursor:pointer;color:var(--muted)}
 .seg button+button{border-left:1px solid var(--line)}
-.seg button.on{background:var(--ink);color:var(--paper)}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--wash);color:var(--pencil);font-weight:600}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
 .gallery.places{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 .gcard{display:grid;grid-template-rows:auto 1fr;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);overflow:hidden;cursor:pointer;padding:0}
@@ -412,9 +529,9 @@ body.focus .bannerwrap{display:none}
 .chip.blue{background:var(--wash);color:var(--pencil)}
 .coverbox{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
 .cover{width:120px;aspect-ratio:2/3;border-radius:6px;background:var(--sunk);border:1px solid var(--line);display:grid;place-items:center;text-align:center;font-size:12px;color:var(--faint);padding:0;overflow:hidden;flex:none}
-.cover.has{padding:0;border-color:transparent;box-shadow:0 6px 18px rgb(0 0 0 / .18)}
+.cover.has{padding:0;border-color:transparent;box-shadow:0 6px 18px var(--shade)}
 .ovhead{display:flex;gap:20px;align-items:flex-end;min-width:0}
-.ovcover{width:84px;aspect-ratio:2/3;object-fit:cover;border-radius:5px;box-shadow:0 6px 18px rgb(0 0 0 / .2);flex:none}
+.ovcover{width:84px;aspect-ratio:2/3;object-fit:cover;border-radius:5px;box-shadow:0 6px 18px var(--shade);flex:none}
 .typeline{display:flex;gap:6px;flex-wrap:wrap;margin:-6px 0 16px}
 
 /* ---------- plot per akte, scènes, import ---------- */
@@ -431,16 +548,16 @@ body.focus .bannerwrap{display:none}
 .hlwrap{position:relative}
 .hlback{position:absolute;top:0;left:0;white-space:pre-wrap;overflow-wrap:break-word;color:transparent;pointer-events:none;z-index:0;overflow:hidden}
 .hlwrap textarea.prose{position:relative;z-index:1}
-.hlback mark{color:transparent;background:rgb(201 164 92 / .26);border-radius:3px;box-shadow:0 0 0 1px rgb(201 164 92 / .3)}
+.hlback mark{color:transparent;background:color-mix(in srgb,var(--pencil) 26%,transparent);border-radius:3px;box-shadow:0 0 0 1px color-mix(in srgb,var(--pencil) 30%,transparent)}
 /* gedachten tussen ' ': zodra die er zijn, toont de laag de tekst zelf (het tekstvak erboven wordt doorzichtig, de cursor blijft) */
 .hlback.vis{color:var(--ink)}
 .hlback.vis mark{color:inherit}
 .hlback .th{font-family:'SK Upright',var(--f-ms);font-style:italic}
 .hlback .thq{color:var(--faint)}
 .hlwrap textarea.prose.ghost{color:transparent;caret-color:var(--ink)}
-.hlwrap textarea.prose.ghost::selection{color:transparent;background:rgb(201 164 92 / .35)}
-.hlback mark.done{background:rgb(149 187 139 / .12);box-shadow:none}
-.hlback mark.on{background:rgb(201 164 92 / .5)}
+.hlwrap textarea.prose.ghost::selection{color:transparent;background:color-mix(in srgb,var(--pencil) 38%,transparent)}
+.hlback mark.done{background:color-mix(in srgb,var(--ok) 16%,transparent);box-shadow:none}
+.hlback mark.on{background:color-mix(in srgb,var(--pencil) 50%,transparent)}
 .marks{margin-top:10px;font-size:14px}
 .marks summary{cursor:pointer;color:var(--muted);font-weight:600;font-size:13px;padding:4px 0}
 .mkl{list-style:none;margin:8px 0 10px;padding:0;display:grid;gap:8px}
@@ -448,9 +565,9 @@ body.focus .bannerwrap{display:none}
 .mk:hover{border-color:var(--pencil)}
 .mk q{font-family:var(--f-ms);font-style:italic;color:var(--muted);font-size:15px}
 .mk .mkn{white-space:pre-wrap}
-.mk.done{opacity:.6}
-.hlpill{position:fixed;z-index:60;box-shadow:0 4px 14px rgb(0 0 0 / .4)}
-.hlpop{position:absolute;z-index:60;width:min(360px,calc(100vw - 24px));display:grid;gap:8px;padding:12px;box-shadow:0 10px 30px rgb(0 0 0 / .5)}
+.mk.done{opacity:var(--af)}
+.hlpill{position:fixed;z-index:60;box-shadow:0 4px 14px var(--shade)}
+.hlpop{position:absolute;z-index:60;width:min(360px,calc(100vw - 24px));display:grid;gap:8px;padding:12px;box-shadow:0 10px 30px var(--shade)}
 .hlpop q{font-family:var(--f-ms);font-style:italic;color:var(--muted);font-size:15px;max-height:5.5em;overflow:auto}
 .hlpop textarea{font-size:14.5px;min-height:72px}
 .sc{display:grid;grid-template-columns:auto minmax(0,1fr) 140px 140px auto;gap:6px;align-items:center}
@@ -469,7 +586,7 @@ body.focus .bannerwrap{display:none}
 .srclink{font-size:12.5px;color:var(--pencil)}
 
 /* ---------- auteur ---------- */
-.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
+.tabs{position:relative;display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
 .tabs button{border:0;background:transparent;padding:9px 12px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;font-weight:550;margin-bottom:-1px}
 .tabs button.on{color:var(--ink);border-bottom-color:var(--pencil)}
 .mktgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
@@ -477,7 +594,7 @@ body.focus .bannerwrap{display:none}
 .sugg{white-space:pre-wrap;background:var(--wash);border-radius:8px;padding:10px 12px;font-size:14px;margin:10px 0 8px}
 .swatches{display:grid;gap:10px}
 .sw{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center}
-.swc{width:56px;height:56px;border-radius:8px;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .12)}
+.swc{width:56px;height:56px;border-radius:8px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 16%,transparent)}
 .swm{display:grid;gap:6px}
 .swm input[type=text]{padding:5px 8px;font-size:13.5px}
 .swm input.hex{width:96px}
@@ -487,8 +604,9 @@ body.focus .bannerwrap{display:none}
 .board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
 .bcol{display:grid;gap:10px;min-width:0}
 .dcard{display:grid;gap:8px;padding:12px}
-.dimg{aspect-ratio:2/3;border-radius:6px;background:var(--sunk);display:grid;place-items:center;overflow:hidden;font-size:12px}
-.dimg img{width:100%;height:100%;object-fit:cover;display:block}
+.dimg{aspect-ratio:2/3;max-height:420px;border-radius:6px;background:var(--sunk);display:grid;place-items:center;overflow:hidden;font-size:12px}
+.dimg:not(:has(img)){aspect-ratio:auto;height:96px}
+.dimg img{width:100%;height:100%;object-fit:contain;display:block}
 .dcard .name{font-weight:600}
 .dcard select{width:auto;padding:5px 8px;font-size:13px}
 .stats.three{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -502,9 +620,11 @@ body.focus .bannerwrap{display:none}
 .mtab th{text-align:left;font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:6px 4px;border-bottom:1px solid var(--line)}
 .mtab td{padding:7px 4px;border-bottom:1px solid var(--line)}
 .mtab .n{text-align:right;font-family:var(--f-num);font-size:12.5px}
+.mtab th.n{font-family:inherit;font-size:11.5px}
 
 /* ---------- AI ---------- */
 .modal{max-height:calc(100dvh - 32px);overflow:auto}
+.modal:focus{outline:none}
 .modal.wide{width:min(780px,100%)}
 .ai-an{font-family:var(--f-ms);font-size:17px;font-style:italic;color:var(--muted);margin-top:4px}
 .aiopts{display:grid;gap:12px}
@@ -527,12 +647,13 @@ body.focus .bannerwrap{display:none}
 .tcfix{font-family:var(--f-ms);font-size:16.5px;line-height:1.5}
 .tcfix del{color:var(--bad);text-decoration-thickness:1.5px}
 .tcfix ins{color:var(--ok);text-decoration:none;border-bottom:1.5px solid currentColor}
-.ckitem.done{opacity:.55}
+.ckitem.done{opacity:var(--af)}
 .tctips{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14.5px}
 .newfacts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .newfacts li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
 .newfacts li span{flex:1;min-width:200px}
 .gen{margin-bottom:14px;display:grid;gap:12px}
+#genOut:empty{display:none}
 .gen h2{margin:0}
 .genrow{display:grid;grid-template-columns:170px minmax(0,1fr) auto;gap:8px;align-items:center}
 .genlist{display:grid;gap:8px}
@@ -548,7 +669,7 @@ body.focus .bannerwrap{display:none}
 /* ---------- responsive ---------- */
 @media (max-width:1180px){
   .rwgrid{grid-template-columns:minmax(0,1fr)}
-  .rwref{position:static;max-height:42vh;border-bottom:1px solid var(--line)}
+  .rwref,body.focus .rwref{position:static;max-height:42vh;border-bottom:1px solid var(--line)}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .stats.six{grid-template-columns:repeat(3,minmax(0,1fr))}
   .grid2{grid-template-columns:minmax(0,1fr)}
@@ -585,18 +706,23 @@ body.focus .bannerwrap{display:none}
   .capture .src{grid-column:1/-1}
   .stats.six{grid-template-columns:repeat(2,minmax(0,1fr))}
   .stat .v{font-size:23px}
+  .stat .v small{display:block;margin-top:2px}
   .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
   .gallery.places{grid-template-columns:minmax(0,1fr)}
   .ovcover{width:64px}
   .portrait{width:72px;height:90px;font-size:30px}
   .portrait.places{width:110px;height:76px}
-  .chbar{grid-template-columns:minmax(0,1fr) 70px 64px}
+  .chbar{grid-template-columns:minmax(0,1fr) 72px 11ch;gap:10px}
+  .chbar .n small{display:none}
+  .panel h2{flex-wrap:wrap;row-gap:4px}
+  .themes{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
+  .thp{padding:10px 8px;gap:5px 7px}
+  .thp b{font-size:26px}
+  .seg button{white-space:nowrap;padding-inline:10px}
   .toc div{grid-template-columns:minmax(0,1fr);gap:2px}
   textarea.prose{font-size:18px}
   .sync .where{display:none}
   .bannerwrap{margin-bottom:38px}
-  .bico{left:16px;bottom:-24px;width:48px;height:48px}
-  .bico svg{width:36px;height:36px}
   .sess summary{grid-template-columns:minmax(0,1fr) auto auto}
   .sc{grid-template-columns:auto minmax(0,1fr) auto}
   .sc select{grid-column:2/-1}
@@ -611,7 +737,7 @@ body.focus .bannerwrap{display:none}
 @media (min-width:901px){ .mobonly{display:none !important} }
 @media (max-width:900px){
   /* kop: één rij met ¶, boek, + en ☰ (bij weinig inhoud geen lege ruimte onder de kop) */
-  .app{align-content:start}
+  .app{align-content:start;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   .side{position:sticky;top:0;z-index:40;background:var(--paper);padding-block:calc(8px + env(safe-area-inset-top,0px)) 8px;gap:0;border-bottom:1px solid var(--line)}
   .sidetop{flex-wrap:nowrap;gap:8px}
   .sidetop .bname{display:none}
@@ -622,7 +748,7 @@ body.focus .bannerwrap{display:none}
   .menubtn .led.err{background:var(--bad)}
   .sidefoot{display:none}
   body.mob-menu-open .sidefoot{display:grid;gap:14px;position:absolute;top:100%;left:0;right:0;margin-top:6px;padding:16px;
-    background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgb(0 0 0 / .5)}
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px var(--shade)}
   body.mob-menu-open .sidefoot .sessbox{grid-auto-flow:row}
   .sidebtns{display:flex;flex-wrap:wrap;gap:8px}
   .sidebtns .btn{flex:1 1 auto;border-color:var(--line)}
@@ -633,20 +759,20 @@ body.focus .bannerwrap{display:none}
     padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);overflow:visible}
   .nav button{flex-direction:column;justify-content:center;gap:3px;padding:6px 2px;min-height:56px;font-size:11.5px;border-radius:10px;text-align:center;min-width:0}
   .nav button.on{background:var(--sunk);box-shadow:none;color:var(--pencil)}
-  .nav .nicon{display:block;width:22px;height:22px}
-  .nav .nicon svg{width:22px;height:22px}
+  .nav .nicon{width:22px;height:22px}
   .nav .nlab{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .navmore{display:none}
   body.nav-more-open .navmore{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;position:absolute;left:8px;right:8px;bottom:calc(100% + 8px);
-    padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 -10px 30px rgb(0 0 0 / .45)}
+    padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 -10px 30px var(--shade)}
   body.nav-more-open .navmore button{min-height:72px;font-size:12.5px}
   body.focus nav.nav,body.mwrite nav.nav{display:none}
   main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   body.mwrite main{padding-bottom:0}
   .toast{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 
-  /* banners: een smalle strook */
+  /* banners: een smalle strook; op het overzicht alleen als je er zelf een beeld in zette */
   .bannerwrap{margin-bottom:14px}
+  .bannerwrap.v-overzicht:not(.beeld){display:none}
   .banner{height:68px}
   .banner .bt{justify-items:start;place-content:center start;text-align:left;padding-inline:16px}
   .btitle{font-size:26px}
@@ -666,8 +792,9 @@ body.focus .bannerwrap{display:none}
   .ms:not(.tools) .edtools{display:none}
   .edtools{padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
   body.mwrite .bannerwrap{display:none}
-  body.mwrite .sheet{border:0;background:transparent;padding:4px 0 0;border-radius:0}
-  body.mwrite .edfoot{margin-inline:0;padding-inline:0;background:var(--paper)}
+  body.mwrite .sheet{border:0;background:transparent;padding:4px 0 0;border-radius:0;--blad:var(--paper)}
+  body.mwrite .edfoot{margin-inline:0;padding-inline:max(0px,(100% - 81.6ch) / 2);background:var(--paper)}
+  body.mwrite .sheet.rw .edfoot{margin-inline:0;padding-inline:0}
   textarea.prose{font-size:18px}
   .filters button,.seg button{min-height:40px;padding-inline:12px;font-size:14px}
 
@@ -675,7 +802,18 @@ body.focus .bannerwrap{display:none}
   .btn{min-height:44px}
   .btn.sm{min-height:40px;font-size:14px;padding-inline:12px}
   .btn.icon{min-width:44px}
-  input[type=text],input[type=number],input[type=date],input[type=url],select{min-height:44px;font-size:16px}
+  input[type=text],input[type=number],input[type=date],input[type=url],input[type=search],input[type=password],input[type=email],select{min-height:44px;font-size:16px}
+  input.ch-title{font-size:27px;min-height:0}
+  .mx{width:44px;height:44px;margin-bottom:-54px}
+  .ovhead{align-items:flex-start;gap:14px}
+  .vh>.row{width:100%}
+  .vh>.row>.btn{flex:1 1 auto}
+  .vh>.row>.btn.primary{order:-1}
+  .ovhead + .row>.btn.primary{flex-basis:100%}
+  /* tijdlijn: de nummers om en om hoger en lager, zodat ze elkaar niet bedekken */
+  .tl{height:52px}
+  .tl .tick:nth-of-type(odd) b{top:28%}
+  .tl .tick:nth-of-type(even) b{top:72%}
   .edtools select,.edtools input{font-size:15px;min-height:44px}
   .edtools label{font-size:14px}
   .hint,.chsum,.field>label,.beat .bh,.beat .bm{font-size:14px}
@@ -698,6 +836,8 @@ body.focus .bannerwrap{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
 </style>
+<script>/* thema vóór de eerste weergave, zodat een licht thema niet eerst donker oplicht */
+try{ const t=(JSON.parse(localStorage.getItem('schrijfkamer:prefs')||'{}')||{}).theme; if(t) document.documentElement.dataset.theme=t; }catch(e){}</script>
 
 <div class="app">
   <aside class="side" id="side"></aside>
@@ -916,12 +1056,31 @@ const startOfToday = ()=>{ const d=new Date(); d.setHours(0,0,0,0); return d; };
 const DF = new Intl.DateTimeFormat('nl-BE',{weekday:'short',day:'numeric',month:'short'});
 const MF = new Intl.DateTimeFormat('nl-BE',{month:'short'});
 const si = s=>Math.max(0,CH_STATUS.indexOf(s));
-const initial = s=>(String(s||'?').trim()[0]||'?').toUpperCase();
+const initial = s=>(String(s||'?').trim().replace(/^(the|de|het|een)\s+(?=\S)/i,'')[0]||'?').toUpperCase();
 const clamp = (v,a,b)=>Math.min(b,Math.max(a,v));
 
 let prefs = {};
 try{ prefs = JSON.parse(localStorage.getItem('schrijfkamer:prefs')||'{}')||{}; }catch(e){ prefs={}; }
 function savePrefs(){ try{ localStorage.setItem('schrijfkamer:prefs',JSON.stringify(prefs)); }catch(e){} }
+
+/* ================= kleurenthema ================= */
+// De kleuren zelf staan bovenaan in de opmaak ([data-theme="…"]). De keuze geldt per toestel.
+const THEMES=[['kaarslicht','Kaarslicht'],['middernacht','Middernacht'],['dennenbos','Dennenbos'],['bordeaux','Bordeaux'],['schemering','Schemering'],['grafiet','Grafiet'],['perkament','Perkament'],['daglicht','Daglicht'],['lavendel','Lavendel']];
+const themeNow=()=>THEMES.some(t=>t[0]===prefs.theme)?prefs.theme:'kaarslicht';
+function applyTheme(){
+  document.documentElement.dataset.theme=themeNow();
+  const cs=getComputedStyle(document.documentElement), bg=cs.getPropertyValue('--paper').trim(), dark=(cs.colorScheme||'dark').includes('dark');
+  const m=document.querySelector('meta[name="theme-color"]'); if(m) m.content=bg;
+  // de titelbalk van de desktopapp en de balken boven en onder op de gsm kleuren mee
+  if(window.desktop&&window.desktop.ui) window.desktop.ui.theme({bg,dark}); else if(window.SKAppTheme) window.SKAppTheme({bg,dark});
+}
+function themeHtml(){
+  return `<section class="setsec"><p class="subh">Kleurenthema</p>
+    <div class="themes" role="radiogroup" aria-label="Kleurenthema">${THEMES.map(([k,l])=>`<label class="thc"><input type="radio" name="sk-theme" value="${k}" ${k===themeNow()?'checked':''}>
+      <span class="thp" data-theme="${k}" aria-hidden="true"><b>Aa</b><i class="a"></i><i></i><i class="c"></i></span><span class="thn">${l}</span></label>`).join('')}</div>
+    <p class="hint" style="margin:0">Je ziet het meteen. Geldt op dit toestel: op je gsm, iPad of andere computer kies je apart.</p></section>`;
+}
+applyTheme();
 
 /* ================= opslag ================= */
 let store=null, base='', downloads=null, sample=null, assets=null;
@@ -1104,14 +1263,16 @@ const ICONS={
 function bannerHtml(view){
   const b=book(); if(!b) return '';
   const id=(b.banners||{})[view], url=imgUrl(id), [t,sub]=SECTIONS[view]||['',''];
-  return `<div class="bannerwrap"><div class="banner ${url?'img':''}" style="--gx:${GX[view]||70}%;${url?`--img:url('${url}')`:''}">
-      ${t?`<div class="bt"><span class="btitle">${t}</span><span class="bscript">${sub}</span></div>`:''}
+  return `<div class="bannerwrap v-${view}${url?' beeld':''}${view==='overzicht'&&imgUrl(b.cover)?' omslag':''}"><div class="banner ${url?'img':''}" style="--gx:${GX[view]||70}%;${url?`--img:url('${url}')`:''}">
+      ${t?`<div class="bt"><h1 class="btitle">${t}</h1><span class="bscript">${sub}</span></div>`:''}
       ${assets?`<div class="bedit">${S.uploading==='banner:'+view?'<span class="chip thinking">Uploaden…</span>'
         :`<button class="btn sm" data-act="pickImg" data-kind="banner" data-id="${view}">Banner wijzigen</button>${url?`<button class="btn sm" data-act="rmImg" data-kind="banner" data-id="${view}" data-confirm="Zeker?">Standaardbanner</button>`:''}`}</div>`:''}
     </div><span class="bico" aria-hidden="true">${ICONS[view]||''}</span></div>`;
 }
 const NAV_PRIM=['overzicht','manuscript','plot','personages'];
 const ICON_MORE=ic('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>');
+const ICON_FIND=ic('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>');
+const ICON_SET=ic('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>');
 const isPhone=()=>matchMedia('(max-width:900px)').matches;
 const NAV=[['overzicht','Overzicht'],['manuscript','Manuscript'],['plot','Plot'],['personages','Personages'],['wereld','Wereld'],['ideeen','Ideeën en research'],['voortgang','Voortgang'],['publicatie','Publicatie'],['auteur','Auteur'],['boek','Boek']];
 function renderSide(){
@@ -1120,7 +1281,7 @@ function renderSide(){
   const counts={manuscript:S.chapters.length,personages:S.characters.length,wereld:S.places.length,ideeen:S.notes.filter(n=>!n.done).length};
   const navBtn=([k,l])=>`<button data-act="nav" data-v="${k}" class="${S.view===k?'on':''}" ${S.view===k?'aria-current="page"':''} title="${l}"><span class="nicon" aria-hidden="true">${ICONS[k]||''}</span><span class="nlab">${l}</span>${counts[k]!=null?`<span class="cnt">${counts[k]}</span>`:''}</button>`;
   // Op de gsm: de eerste vier onderdelen in een balk onderaan, de rest achter "Meer". Op de desktop staat alles onder elkaar.
-  const inMore=!NAV_PRIM.includes(S.view), moreLbl=inMore?(NAV.find(([k])=>k===S.view)||[])[1]||'Meer':'Meer';
+  const inMore=!NAV_PRIM.includes(S.view), moreLbl=S.view==='ideeen'?'Ideeën':inMore?(NAV.find(([k])=>k===S.view)||[])[1]||'Meer':'Meer';
   el.innerHTML=`
     <div class="sidetop">
       <div class="brand"><span class="mark">¶</span><span class="bname">Schrijfkamer</span><button class="btn ghost sm sidetoggle" data-act="navMini" title="${prefs.navMini?'Menu uitklappen':'Menu inklappen'}" aria-label="${prefs.navMini?'Menu uitklappen':'Menu inklappen'}">${prefs.navMini?'»':'«'}</button></div>
@@ -1130,7 +1291,7 @@ function renderSide(){
       <button class="btn icon mobonly menubtn" data-act="mobMenu" aria-label="Menu: schrijfsessie, opslaan, zoeken, instellingen" aria-expanded="${document.body.classList.contains('mob-menu-open')}"><span class="led" id="mled"></span><span aria-hidden="true">☰</span></button>
     </div>
     ${b?`<nav class="nav" aria-label="Onderdelen">${NAV.filter(([k])=>NAV_PRIM.includes(k)).map(navBtn).join('')}<div class="navmore" id="navmore">${NAV.filter(([k])=>!NAV_PRIM.includes(k)).map(navBtn).join('')}</div><button class="mobonly morebtn ${inMore?'on':''}" data-act="navMore" aria-expanded="${document.body.classList.contains('nav-more-open')}" title="Meer onderdelen"><span class="nicon" aria-hidden="true">${ICON_MORE}</span><span class="nlab">${esc(moreLbl)}</span></button></nav>`:''}
-    <div class="sidefoot">${b?'<div class="sessbox" id="sessbox"></div>':''}<div class="sync" id="sync"></div>${updSideHtml()}<div class="row sidebtns" style="gap:4px">${b?'<button class="btn ghost sm" data-act="frOpen" title="Zoek en vervang (Ctrl+H)"><span class="ico" aria-hidden="true">⌕</span><span class="lab">Zoek en vervang</span></button>':''}<button class="btn ghost sm" data-act="settings" title="Instellingen"><span class="ico" aria-hidden="true">⚙</span><span class="lab">Instellingen</span></button></div></div>`;
+    <div class="sidefoot">${b?'<div class="sessbox" id="sessbox"></div>':''}<div class="sync" id="sync"></div>${updSideHtml()}<div class="row sidebtns" style="gap:4px">${b?'<button class="btn ghost sm" data-act="frOpen" title="Zoek en vervang (Ctrl+H)"><span class="ico" aria-hidden="true">'+ICON_FIND+'</span><span class="lab">Zoek en vervang</span></button>':''}<button class="btn ghost sm" data-act="settings" title="Instellingen"><span class="ico" aria-hidden="true">${ICON_SET}</span><span class="lab">Instellingen</span></button></div></div>`;
   syncState(); refreshSessionUi();
 }
 function updateCounts(){
@@ -1177,6 +1338,7 @@ function renderMain(){
   applyLang();
   scrollTo(0,y);
   keep.forEach(([q,t])=>{ const el=m.querySelector(q); if(el&&t) el.scrollTop=t; });
+  const tab=m.querySelector('.tabs .on'); if(tab) tab.parentElement.scrollLeft=tab.offsetLeft-(tab.parentElement.clientWidth-tab.offsetWidth)/2;
   tickSprint(); refreshSessionUi(); renderGen();
 }
 function grow(el){ el.style.height='auto'; el.style.height=(el.scrollHeight+2)+'px'; }
@@ -1189,7 +1351,7 @@ function caretOffset(el){
     Object.assign(caretMirror.style,{position:'absolute',visibility:'hidden',top:'0',left:'-9999px',whiteSpace:'pre-wrap',overflowWrap:'break-word'}); document.body.append(caretMirror); }
   const cs=getComputedStyle(el);
   MIRROR_PROPS.forEach(k=>{ caretMirror.style[k]=cs[k]; });
-  caretMirror.style.width=el.offsetWidth+'px'; caretMirror.lang=el.lang||'';
+  caretMirror.style.width=el.getBoundingClientRect().width+'px'; caretMirror.lang=el.lang||'';
   caretMirror.textContent=el.value.slice(0,el.selectionEnd);
   const mark=document.createElement('span'); mark.textContent='​'; caretMirror.append(mark);
   return {top:mark.offsetTop,line:parseFloat(cs.lineHeight)||28};
@@ -1197,7 +1359,7 @@ function caretOffset(el){
 function keepCaretVisible(el){
   if(document.activeElement!==el) return;
   const {top,line}=caretOffset(el), y=el.getBoundingClientRect().top+top;
-  const foot=el.closest('.inner')?.querySelector('.edfoot'), limit=(foot?Math.min(foot.getBoundingClientRect().top,innerHeight):innerHeight)-line*.6;
+  const foot=el.closest('.sheet')?.querySelector('.edfoot'), limit=(foot?Math.min(foot.getBoundingClientRect().top,innerHeight):innerHeight)-line*.6;
   if(y+line>limit) scrollBy(0,y+line-limit);
   else if(y<line) scrollBy(0,y-line);
 }
@@ -1350,8 +1512,7 @@ function vManuscript(){
   const sel=chs.find(c=>c.id===S.sel.chapters)||chs[0];
   if(sel) S.sel.chapters=sel.id;
   const total=totalWords();
-  if(!chs.length) return `<header class="vh"><div><p class="eyebrow">Manuscript</p><h1>Hoofdstukken</h1></div></header>
-    <div class="empty"><strong>Je manuscript is nog leeg</strong><span>Maak een hoofdstuk aan, of importeer tekst uit je Claude-chat of een ander programma.</span><div class="row"><button class="btn primary" data-act="addCh">Eerste hoofdstuk</button><button class="btn" data-act="importOpen">Importeer tekst</button></div></div>`;
+  if(!chs.length) return `<div class="empty"><strong>Je manuscript is nog leeg</strong><span>Maak een hoofdstuk aan, of importeer tekst uit je Claude-chat of een ander programma.</span><div class="row"><button class="btn primary" data-act="addCh">Eerste hoofdstuk</button><button class="btn" data-act="importOpen">Importeer tekst</button></div></div>`;
   const i=chs.indexOf(sel);
   const goal=sel.goal||0;
   const rw=prefs.rwShow!==false&&(hasVersions(sel)||isExtRef(sel)||prefs.naslag===true);
@@ -1400,6 +1561,7 @@ function vManuscript(){
         ${marksHtml(sel)}
         <hr class="synhr">
         <div class="hlwrap"><div class="hlback" id="ch-hl" aria-hidden="true"></div><textarea class="prose grow" id="ch-text" aria-label="Tekst van het hoofdstuk" placeholder="${rw?'Herschrijf hier, in je eigen woorden. De vorige versie staat ernaast als referentie.':'Begin hier met schrijven…'}" spellcheck="true" data-bind="chapters:${esc(sel.id)}:text">${esc(sel.text)}</textarea></div>
+      </div>${rw?'</div>':''}
         <div class="edfoot">
           <span><b id="lw">${nf(sel.words)}</b> woorden${goal?` van ${nf(goal)}`:''}</span>
           ${goal?`<span class="meter ${sel.words>=goal?'ok':''}" id="lgm"><i style="width:${Math.min(100,(sel.words||0)/goal*100)}%"></i></span>`:''}
@@ -1408,8 +1570,7 @@ function vManuscript(){
           <span>Vandaag <b id="ltd">${nf(todayWords())}</b></span>
           <span class="sessclock"></span>
           <span class="sprint" id="sprint"></span>
-        </div>
-      </div>${rw?'</div>':''}</div>
+        </div></div>
     </section>
   </div>`;
 }
@@ -1418,7 +1579,7 @@ function vManuscript(){
 const RW_TIPS=[
   'Kies per scène één perspectief en blijf erin. Zet “you” om naar de naam of “hij/zij” van je personage.',
   'Schrijf je in een andere taal dan de chat? Vertaal niet zin per zin: lees de passage, kijk weg, en vertel ze opnieuw in je eigen woorden.',
-  'Labels zoals [Rynara] verdwijnen: laat uit de dialoog en de handeling blijken wie spreekt.',
+  'Labels zoals [Naam] verdwijnen: laat uit de dialoog en de handeling blijken wie spreekt.',
   'Acties tussen *sterretjes* worden gewone zinnen. Kies de sterkste, niet allemaal.',
   'Een chat vertelt veel. Toon meer: gevoel via lichaam, handeling en wat iemand níét zegt.',
   'Schrap herhalingen, uitleg die de lezer al kent en alles wat buiten het verhaal valt.',
@@ -1724,7 +1885,7 @@ function vPlot(){
   let acc=0; const pos={};
   S.chapters.forEach((c,n)=>{ pos[c.id]={start:acc,n:n+1,w:c.words||0}; acc+=c.words||0; });
   return `
-  <header class="vh"><div><p class="eyebrow">Plot</p><h1>Structuur van je verhaal</h1>
+  <header class="vh"><div>
     <p class="sub">Koppel elk moment aan een hoofdstuk. De tijdlijn toont je hoofdstukken op lengte, met de momenten op de plek waar ze volgens je doel van ${nf(target)} woorden horen.</p></div>
     <div class="row"><label for="plotStruct" class="muted" style="font-size:13px">Structuur</label>
     <select id="plotStruct" style="width:auto">${Object.entries(STRUCTURES).map(([k,v])=>`<option value="${k}" ${k===(b.structure||'free')?'selected':''}>${esc(v.name)}</option>`).join('')}</select></div>
@@ -1737,7 +1898,7 @@ function vPlot(){
     <div class="tl" aria-hidden="true">
       ${S.chapters.map(c=>`<span class="seg" style="left:${pos[c.id].start/scale*100}%;width:${(c.words||0)/scale*100}%" title="Hoofdstuk ${pos[c.id].n}: ${esc(c.title||'Zonder titel')} (${nf(c.words)} w)"></span>`).join('')}
       ${target?defs.slice(1).map(A=>`<span class="actline" style="left:${clamp(A[2]*target/scale,0,100)}%"></span>`).join(''):''}
-      ${beats.map((x,n)=>`<span class="tick" style="left:${clamp((x.pct||0)*target/scale,0,99.4)}%" title="${esc(x.name)} · ${x.pct}%"><b>${n+1}</b></span>`).join('')}
+      ${beats.map((x,n)=>{ const p=clamp((x.pct||0)*target/scale,0,99.4); return `<span class="tick" style="left:${p}%;--p:${p}" title="${esc(x.name)} · ${x.pct}%"><b>${n+1}</b></span>`; }).join('')}
     </div>
     <div class="tlx"><span>0</span><span>${nf(scale/2)}</span><span>${nf(scale)} woorden</span></div>
   </section>
@@ -1793,10 +1954,10 @@ function fieldHtml(kind,o,f){
   return `<div class="field ${f.half?'half':''}"><label for="${id}">${esc(f.l)}</label>${f.hint?`<p class="hint">${esc(f.hint)}</p>`:''}${ctl}</div>`;
 }
 const ENT = {
-  characters:{ eyebrow:'Personages', title:'Wie er in je verhaal leeft', add:'Personage', fields:CHAR_FIELDS, sq:false,
+  characters:{ add:'Personage', fields:CHAR_FIELDS, sq:false,
     blank:()=>({name:'',role:'Bijfiguur'}), sub:c=>[c.role,c.want].filter(Boolean).join(' · '),
     emptyT:'Nog geen personages', emptyS:'Begin bij je hoofdpersonage: wat wil ze, en wat heeft ze eigenlijk nodig?' },
-  places:{ eyebrow:'Wereld', title:'Plaatsen, culturen en regels', add:'Element', fields:PLACE_FIELDS, sq:true,
+  places:{ add:'Element', fields:PLACE_FIELDS, sq:true,
     blank:()=>({name:'',type:'Locatie',importance:'Bijlocatie'}), sub:p=>[p.type,p.summary].filter(Boolean).join(' · '),
     emptyT:'Je wereld is nog leeg', emptyS:'Voeg de plek toe waar je verhaal begint, of het systeem waar alles om draait.' },
 };
@@ -1817,9 +1978,9 @@ function vEntities(kind){
   if(sel) S.sel[kind]=sel.id;
   const mode=S.entMode[kind]||'gallery';
   const modes=kind==='places'?[['gallery','Galerij'],['list','Details'],['research','Research']]:[['gallery','Galerij'],['list','Details']];
-  const head=`<header class="vh"><div><p class="eyebrow">${cfg.eyebrow}</p><h1>${mode==='research'?'Research':cfg.title}</h1></div><div class="row">
-    ${list.length||kind==='places'?`<span class="seg" role="group" aria-label="Weergave">${modes.map(([v,l])=>`<button data-act="entMode" data-kind="${kind}" data-v="${v}" class="${mode===v?'on':''}" aria-pressed="${mode===v}">${l}</button>`).join('')}</span>`:''}
-    ${mode==='research'?`<button class="btn primary" data-act="addResearch">+ Onderwerp</button>`:`<button class="btn primary" data-act="addEnt" data-kind="${kind}">+ ${cfg.add}</button>`}</div></header>`;
+  const head=`<header class="vh">
+    ${list.length||kind==='places'?`<span class="seg" role="group" aria-label="Weergave">${modes.map(([v,l])=>`<button data-act="entMode" data-kind="${kind}" data-v="${v}" class="${mode===v?'on':''}" aria-pressed="${mode===v}">${l}</button>`).join('')}</span>`:'<span></span>'}
+    ${mode==='research'?`<button class="btn primary" data-act="addResearch">+ Onderwerp</button>`:`<button class="btn primary" data-act="addEnt" data-kind="${kind}">+ ${cfg.add}</button>`}</header>`;
   if(mode==='research') return head+vResearch();
   if(!sel) return head+`<div class="empty"><strong>${cfg.emptyT}</strong><span>${cfg.emptyS}</span><button class="btn primary" data-act="addEnt" data-kind="${kind}">+ ${cfg.add}</button></div>`;
   if(mode==='gallery') return head+`<div class="gallery ${kind}">${list.map(x=>`<button class="gcard" data-act="selEnt" data-kind="${kind}" data-id="${esc(x.id)}" data-detail="1">
@@ -1877,8 +2038,7 @@ function vIdeeen(){
   let list=[...S.notes].sort((a,c)=>(a.done?1:0)-(c.done?1:0)||(c.created||0)-(a.created||0));
   if(f==='Verwerkt') list=list.filter(n=>n.done); else if(f!=='Alles') list=list.filter(n=>n.type===f);
   const link=s=>/^https?:\/\//i.test(s)?`<a href="${esc(s)}" target="_blank" rel="noopener noreferrer">${esc(s)}</a>`:esc(s);
-  return `<header class="vh"><div><p class="eyebrow">Ideeën en research</p><h1>Alles wat je niet wilt vergeten</h1></div></header>
-  <section class="panel capture">
+  return `<section class="panel capture">
     <textarea id="cap-text" class="grow" rows="2" aria-label="Nieuw idee" placeholder="Een inval, een zin, een vraag… (Ctrl+Enter bewaart)"></textarea>
     <select id="cap-type" aria-label="Soort">${NOTE_TYPES.map(t=>`<option>${t}</option>`).join('')}</select>
     <button class="btn primary" data-act="addNote">Bewaar</button>
@@ -1902,8 +2062,10 @@ function addNote(){
 }
 
 /* ---------- voortgang ---------- */
-function heatmap(log,goal){
-  const W=18, t=startOfToday(), dow=(t.getDay()+6)%7;
+// zoveel weken als er naast elkaar passen: op een breed scherm een heel jaar
+const heatWeeks=()=>clamp(Math.floor((($('#main')?.clientWidth||700)-68)/17),12,53);
+function heatmap(log,goal,W){
+  const t=startOfToday(), dow=(t.getDay()+6)%7;
   const start=new Date(t); start.setDate(t.getDate()-dow-(W-1)*7);
   const g=goal||500; let html='', lastM=-1;
   for(let w=0;w<W;w++){ const d=new Date(start); d.setDate(start.getDate()+w*7);
@@ -1916,7 +2078,7 @@ function heatmap(log,goal){
     const v=log[dk(d)]||0, lv=v<=0?0:v<g*.25?1:v<g*.6?2:v<g?3:4;
     html+=`<span class="hc c${lv}" style="grid-column:${col};grid-row:${row}" title="${esc(DF.format(d))}: ${nf(v)} woorden"></span>`;
   }
-  return `<div class="hmwrap"><div class="hm" role="img" aria-label="Schrijfkalender, laatste 18 weken">${html}</div></div>
+  return `<div class="hmwrap"><div class="hm" role="img" aria-label="Schrijfkalender, laatste ${W} weken">${html}</div></div>
     <div class="hmleg">Minder <span class="hc"></span><span class="hc c1"></span><span class="hc c2"></span><span class="hc c3"></span><span class="hc c4"></span> Dagdoel gehaald</div>`;
 }
 function vVoortgang(){
@@ -1925,7 +2087,7 @@ function vVoortgang(){
   const sum=vals.reduce((a,v)=>a+v,0), st=streaks(log);
   const bestK=Object.keys(log).sort((a,c)=>(log[c]||0)-(log[a]||0))[0];
   const hit=vals.filter(v=>goal&&v>=goal).length;
-  return `<header class="vh"><div><p class="eyebrow">Voortgang</p><h1>Je schrijfgewoonte</h1></div>
+  return `<header class="vh"><div><p class="sub">Woorden tellen mee op de dag dat je ze typt. Plakken of grote stukken in één keer wissen telt niet mee.</p></div>
     <div class="row"><label for="dgoal" class="muted" style="font-size:13px">Dagdoel</label><input id="dgoal" type="number" min="0" step="50" inputmode="numeric" style="width:110px" value="${goal||''}" data-bind="book::dailyGoal"><span class="muted" style="font-size:13px">woorden</span></div></header>
   <section class="stats six">
     <div class="panel stat"><span class="k">Geschreven</span><span class="v">${nf(sum)}</span><span class="s">woorden in totaal</span></div>
@@ -1935,23 +2097,22 @@ function vVoortgang(){
     <div class="panel stat"><span class="k">Reeks</span><span class="v">${st.cur}</span><span class="s">${st.cur===1?'dag':'dagen'} op rij</span></div>
     <div class="panel stat"><span class="k">Langste reeks</span><span class="v">${st.best}</span><span class="s">${st.best===1?'dag':'dagen'}</span></div>
   </section>
-  <section class="panel" style="margin-bottom:16px"><h2>Schrijfkalender<span class="aside">laatste 18 weken</span></h2>${heatmap(log,goal)}</section>
+  <section class="panel" style="margin-bottom:16px"><h2>Schrijfkalender<span class="aside">${heatWeeks()>=52?'het voorbije jaar':`laatste ${heatWeeks()} weken`}</span></h2>${heatmap(log,goal,heatWeeks())}</section>
   ${vSessions()}
-  <section class="panel"><h2>Lengte per hoofdstuk<span class="aside">${nf(totalWords())} woorden</span></h2>
+  <section class="panel"><h2>Lengte per hoofdstuk<span class="aside">${nf(totalWords())} woorden${S.chapters.some(c=>c.goal)?' · streepje = je doel':''}</span></h2>
     ${S.chapters.length?`<div class="chbars">${(()=>{ const max=Math.max(1,...S.chapters.map(c=>Math.max(c.words||0,c.goal||0)));
       return S.chapters.map((c,n)=>`<div class="chbar"><span class="t">${n+1}. ${esc(c.title||'Zonder titel')}</span>
-        <span class="meter ${c.goal&&c.words>=c.goal?'ok':''}" title="${c.goal?`doel ${nf(c.goal)}`:''}"><i style="width:${(c.words||0)/(c.goal||max)*100>100?100:(c.words||0)/(c.goal||max)*100}%"></i></span>
-        <span class="n">${nf(c.words)}${c.goal?` / ${nf(c.goal)}`:''}</span></div>`).join(''); })()}</div>`
+        <span class="meter ${c.goal&&c.words>=c.goal?'ok':''}" title="${c.goal?`doel ${nf(c.goal)}`:''}"><i style="width:${(c.words||0)/max*100}%"></i>${c.goal?`<b class="doel" style="left:${c.goal/max*100}%"></b>`:''}</span>
+        <span class="n">${nf(c.words)}${c.goal?`<small> / ${nf(c.goal)}</small>`:''}</span></div>`).join(''); })()}</div>`
     :`<p class="muted">Nog geen hoofdstukken.</p>`}
-  </section>
-  <p class="faint" style="font-size:12.5px;margin-top:14px">Woorden tellen mee op de dag dat je ze typt. Plakken of grote stukken in één keer wissen telt niet mee.</p>`;
+  </section>`;
 }
 
 /* ---------- publicatie ---------- */
 function vPublicatie(){
   const b=book(), ck=b.checklist||{};
   const all=CHECKLIST.flatMap(g=>g[1]), done=all.filter(([k])=>ck[k]).length;
-  return `<header class="vh"><div><p class="eyebrow">Publicatie</p><h1>Van manuscript tot boek</h1><p class="sub">${done} van ${all.length} stappen gezet.</p></div></header>
+  return `<p class="asub" style="margin-bottom:10px">${done} van ${all.length} stappen gezet.</p>
   <div class="meter ${done===all.length?'ok':''}" style="margin-bottom:18px"><i style="width:${done/all.length*100}%"></i></div>
   <div class="checks">${CHECKLIST.map(([g,items])=>{ const d=items.filter(([k])=>ck[k]).length;
     return `<section class="panel"><h2>${esc(g)}<span class="aside">${d}/${items.length}</span></h2><ul>
@@ -1964,15 +2125,15 @@ function vBoek(){
   const f=(k,l,t,extra='')=>{ const id='bk-'+k, v=b[k]??'';
     if(t==='area') return `<div class="field"><label for="${id}">${l}</label>${extra}<textarea id="${id}" class="grow" rows="2" data-bind="book::${k}">${esc(v)}</textarea></div>`;
     return `<div class="field half"><label for="${id}">${l}</label>${extra}<input id="${id}" type="${t}" ${t==='number'?'min="0" step="1000" inputmode="numeric"':''} value="${esc(v)}" data-bind="book::${k}" ${t==='text'&&k==='genre'?'list="genres"':''}></div>`; };
-  return `<header class="vh"><div><p class="eyebrow">Boek</p><h1>Gegevens van je boek</h1></div></header>
-  <div class="grid2">
+  return `<div class="grid2">
     <section class="panel"><div class="form">
       ${f('title','Werktitel','text')}${f('genre','Genre','text')}${f('series','Reeks','text')}
-      <div class="field half"><label for="bk-lang">Taal van het boek</label><select id="bk-lang" data-bind="book::lang">${langOptions(bookLang(b))}</select><p class="hint">Voor de spellingscontrole en de AI.</p></div>
       <div class="field half"><label for="bk-status">Fase</label><select id="bk-status" data-bind="book::status">${BOOK_STATUS.map(s=>`<option ${s===(b.status||'Plannen')?'selected':''}>${s}</option>`).join('')}</select></div>
       ${f('deadline','Deadline eerste versie','date')}
+      <div class="field half"><label for="bk-lang">Taal van het boek</label><select id="bk-lang" data-bind="book::lang">${langOptions(bookLang(b))}</select><p class="hint">Voor de spellingscontrole en de AI.</p></div>
       ${f('targetWords','Doel in woorden','number')}${f('dailyGoal','Dagdoel in woorden','number')}
       <div class="field"><div class="row">${LENGTHS.map(([l,n])=>`<button class="btn sm ${b.targetWords===n?'primary':''}" data-act="preset" data-v="${n}">${l} · ${nf(n)}</button>`).join('')}</div></div>
+      <label class="tick field" style="display:flex;font-size:13.5px"><input type="checkbox" id="bk-thoughts" data-bind="book::thoughts" ${thoughtsOn(b)?'checked':''}><span>Toon tekst tussen ' ' schuin, als gedachte. <span class="faint">Zet dit uit als je dialoog tussen ' ' staat.</span></span></label>
       ${f('logline','Logline','area','<p class="hint">Je boek in één zin: wie, wat wil ze, wat staat haar in de weg?</p>')}
       ${f('theme','Thema','area','<p class="hint">De vraag die je verhaal stelt.</p>')}
       ${f('synopsis','Synopsis','area','<p class="hint">Het hele verhaal, inclusief het einde. Uitgeverijen vragen er vaak een van één à twee pagina’s.</p>')}
@@ -2016,15 +2177,14 @@ function listenAuthor(){
 }
 function vAuteur(){
   const t=AUTHOR_TABS.some(x=>x[0]===S.authorTab)?S.authorTab:'marketing';
-  const title={marketing:'Marketingplan',branding:'Je auteursmerk',ontwerp:'Omslag en binnenwerk',geld:'Inkomsten en uitgaven'}[t];
   const sub={marketing:`Voor “${esc(book().title||'dit boek')}”. Elk boek heeft een eigen plan.`,branding:'Geldt voor al je boeken.',ontwerp:`Ontwerpen voor “${esc(book().title||'dit boek')}”.`,geld:'Voor al je boeken samen.'}[t];
-  return `<header class="vh"><div><p class="eyebrow">Auteur</p><h1>${title}</h1><p class="sub">${sub}</p></div></header>
-  <div class="tabs" role="tablist">${AUTHOR_TABS.map(([k,l])=>`<button role="tab" aria-selected="${k===t}" class="${k===t?'on':''}" data-act="authorTab" data-v="${k}">${l}</button>`).join('')}</div>
+  return `<div class="tabs" role="tablist">${AUTHOR_TABS.map(([k,l])=>`<button role="tab" aria-selected="${k===t}" class="${k===t?'on':''}" data-act="authorTab" data-v="${k}">${l}</button>`).join('')}</div>
+  <p class="asub">${sub}</p>
   ${({marketing:vMarketing,branding:vBranding,ontwerp:vDesigns,geld:vLedger})[t]()}`;
 }
 function vMarketing(){
   const m=book().marketing||{}, filled=MKT_TOPICS.filter(([k])=>String(m[k]||'').trim()).length;
-  return `<p class="muted" style="margin:-6px 0 14px">${filled} van ${MKT_TOPICS.length} onderdelen ingevuld.${aiOn()?' Claude kan per onderdeel een eerste versie voorstellen op basis van je boek.':''}</p>
+  return `<p class="asub" style="margin-top:-12px">${filled} van ${MKT_TOPICS.length} onderdelen ingevuld.${aiOn()?' Claude kan per onderdeel een eerste versie voorstellen op basis van je boek.':''}</p>
   <div class="mktgrid">${MKT_TOPICS.map(([k,l,h])=>`<section class="panel mkt"><h2>${l}${aiOn()?`<button class="btn ai sm" data-act="mktAi" data-k="${k}" ${S.mkt.busy?'disabled':''}>Stel voor</button>`:''}</h2>
     <p class="hint" style="margin:0 0 8px">${h}</p>
     <textarea class="grow" rows="3" id="mkt-${k}" aria-label="${l}" data-bind="mkt:${k}:x">${esc(m[k]||'')}</textarea>
@@ -2095,7 +2255,7 @@ function vBranding(){
 function vDesigns(){
   const card=d=>{ const id=esc(d.id), cover=book().cover;
     return `<article class="panel dcard">
-      <div class="dimg">${imgUrl(d.img)?`<img src="${imgUrl(d.img)}" alt="" loading="lazy">`:'<span class="faint">Geen afbeelding</span>'}</div>
+      <div class="dimg">${imgUrl(d.img)?`<img src="${imgUrl(d.img)}" alt="" loading="lazy">`:'<span class="muted">Geen afbeelding</span>'}</div>
       ${imgControls('designs',d.id,!!d.img)}
       <input type="text" class="name" aria-label="Titel" placeholder="Titel, bijvoorbeeld: versie 2 met vuurtoren" value="${esc(d.title)}" data-bind="designs:${id}:title">
       <span class="row"><select aria-label="Status" data-bind="designs:${id}:status" data-rerender>${DESIGN_STATUS.map(x=>`<option ${x===d.status?'selected':''}>${x}</option>`).join('')}</select>
@@ -2103,7 +2263,7 @@ function vDesigns(){
       <textarea class="grow" rows="2" aria-label="Notities" placeholder="Lettertype, feedback, prijs van de ontwerper…" data-bind="designs:${id}:notes">${esc(d.notes)}</textarea>
       <button class="btn ghost sm danger" style="justify-self:start" data-act="delDesign" data-id="${id}" data-confirm="Zeker?">Verwijder</button>
     </article>`; };
-  return `<p class="muted" style="margin:-6px 0 14px;max-width:70ch">Verzamel omslagideeën, ontwerpen en keuzes voor het binnenwerk, zoals lettertype, opmaak en hoofdstukkoppen.</p>
+  return `<p class="asub" style="margin-top:-12px">Verzamel omslagideeën, ontwerpen en keuzes voor het binnenwerk, zoals lettertype, opmaak en hoofdstukkoppen.</p>
   <div class="board">${DESIGN_KINDS.map(k=>{ const xs=S.designs.filter(d=>(d.kind||'Overig')===k).sort((a,b)=>(a.created||0)-(b.created||0));
     return `<section class="bcol"><p class="subh">${k} · ${xs.length}</p>${xs.map(card).join('')}<button class="gnew" data-act="addDesign" data-k="${k}">+ ${k==='Overig'?'Ontwerp':k}</button></section>`; }).join('')}</div>`;
 }
@@ -2256,7 +2416,7 @@ function exportText(kind){
   if(kind==='md'){
     let s=`# ${t}\n\n`; if(b.logline) s+=`*${b.logline}*\n\n`;
     // gedachten tussen ' ' worden cursief, zonder de aanhalingstekens, zoals in een gedrukt boek
-    const md=t=>{ let o='', p=0; for(const r of thoughtRanges(t)){ o+=t.slice(p,r.a)+'*'+t.slice(r.a+1,r.b-1)+'*'; p=r.b; } return o+t.slice(p); };
+    const md=t=>{ if(!thoughtsOn(b)) return t; let o='', p=0; for(const r of thoughtRanges(t)){ o+=t.slice(p,r.a)+'*'+t.slice(r.a+1,r.b-1)+'*'; p=r.b; } return o+t.slice(p); };
     S.chapters.forEach((c,i)=>{ s+=`## Hoofdstuk ${i+1}${c.title?': '+c.title:''}\n\n${md((c.text||'').trim())}\n\n`; });
     return s;
   }
@@ -2442,6 +2602,7 @@ function sessionButton(){
 }
 function refreshSessionUi(){
   const s=mySession(), box=$('#sessbox');
+  if(box) box.classList.toggle('leeg',!s);
   if(box) box.innerHTML=!s?`<button class="btn" data-act="session">Start schrijfsessie</button>`
     :s.end?`<span>Sessie gestopt · ${nf(s.words)} woorden</span><button class="btn primary sm" data-act="session">Sessie afronden</button>`
     :`<span class="sessclock"></span><button class="btn sm" data-act="session">Stop sessie</button>`;
@@ -2540,7 +2701,7 @@ function vSessions(){
     <div class="grid2">
       <div style="min-width:0">${ss.length?ss.slice(0,15).map(x=>`<details class="sess"><summary>
         <span>${esc(x.manual?DF.format(new Date(x.start)):SF.format(new Date(x.start)))}</span>
-        <span class="num sm-hide">${x.minutes} min</span><span class="num">${nf(x.words)} w</span><span class="num sw">${isWriting(x)?`${nf(x.wph)} w/u`:'–'}</span>
+        <span class="num sm-hide">${x.minutes} min</span><span class="num">${nf(x.words)} w</span><span class="num tempo">${isWriting(x)?`${nf(x.wph)} w/u`:'–'}</span>
         <span class="sm-hide"><span class="chip ${isWriting(x)?'blue':''}">${esc(x.type||'Schrijven')}</span></span></summary>
         <div class="refl">${x.mood?`<p><b>Hoe het ging:</b> ${MOODS[x.mood-1]}</p>`:''}${x.worked?`<p><b>Werkte:</b> ${esc(x.worked)}</p>`:''}${x.stuck?`<p><b>Liep vast:</b> ${esc(x.stuck)}</p>`:''}${x.next?`<p><b>Volgende keer:</b> ${esc(x.next)}</p>`:''}
           ${!x.worked&&!x.stuck&&!x.next?'<p class="faint">Geen terugblik ingevuld.</p>':''}
@@ -2550,7 +2711,7 @@ function vSessions(){
         :`<p class="muted">Geen sessies in deze periode.</p>`}</div>
       <div class="stack">
         <div><p class="subh">Wanneer je het vlotst schrijft</p>
-          ${auto.length>=3?`<div class="chbars">${tod.map(x=>`<div class="chbar"><span class="t">${x.l}</span><span class="meter"><i style="width:${x.wph/maxT*100}%"></i></span><span class="n">${nf(x.wph)} w/u</span></div>`).join('')}</div>`
+          ${auto.length>=3?`<div class="chbars kort">${tod.map(x=>`<div class="chbar"><span class="t">${x.l}</span><span class="meter"><i style="width:${x.wph/maxT*100}%"></i></span><span class="n">${nf(x.wph)} w/u</span></div>`).join('')}</div>`
           :`<p class="muted" style="font-size:13.5px">Na drie schrijfsessies van minstens vijf minuten zie je hier op welk moment van de dag je het snelst schrijft.</p>`}</div>
         <div><p class="subh">Waar je vastliep</p>
           ${stuck.length?`<ul class="stuck">${stuck.map(x=>`<li><span>${esc(x.stuck)}</span><span class="faint">${esc(DF.format(new Date(x.start)))}</span></li>`).join('')}</ul>`
@@ -2813,9 +2974,9 @@ function updHtml(){
     :u.state==='confirm'?`<button class="btn sm" data-act="updInstall">Opnieuw installeren</button>`:'<button class="btn sm" data-act="updCheck">Zoek naar updates</button>'}`;
 }
 function updSectionHtml(){
-  if(UPD) return `<section style="display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px"><p class="subh" style="margin:0">Updates</p>
+  if(UPD) return `<section class="setsec"><p class="subh">Updates</p>
     <div class="row" id="ds-upd">${updHtml()}</div>${window.SKAppUpdate?`<p class="faint" style="font-size:13px;margin:0">Android-app ${esc(window.SKAppUpdate.version)}. Wat je in de app ziet, werkt zichzelf bij; een nieuwe app-versie installeer je hier.</p>`:''}</section>`;
-  if(window.SKAppOld) return `<section style="display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px"><p class="subh" style="margin:0">Updates</p>
+  if(window.SKAppOld) return `<section class="setsec"><p class="subh">Updates</p>
     <p class="muted" style="font-size:13.5px;margin:0">Deze versie van de Android-app kan zichzelf nog niet bijwerken. Installeer eenmalig de nieuwste app; daarna kan het hier met één tik.</p>
     <div class="row"><a class="btn" href="https://github.com/robinbollens-commits/schrijfkamer/releases/latest" target="_blank" rel="noopener">Nieuwste app downloaden</a></div></section>`;
   return '';
@@ -2838,7 +2999,7 @@ if(UPD){ UPD.onStatus(updStatus); UPD.state().then(u=>{ if(u) S.upd=u; }).catch(
 /* ================= account ================= */
 function accountHtml(){
   const u=window.SKCloud&&SKCloud.user; if(!u) return '';
-  return `<section style="display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px"><p class="subh" style="margin:0">Account</p>
+  return `<section class="setsec"><p class="subh">Account</p>
     <p class="muted" style="font-size:13.5px;margin:0">Ingelogd als <b>${esc(u.email||'')}</b>. Je boeken staan in je account en zijn op al je toestellen dezelfde. Zonder internet werk je gewoon verder; alles gaat mee zodra je weer online bent.</p>
     <div class="row"><button class="btn ghost" data-act="signOut" data-confirm="Afmelden? Klik opnieuw">Afmelden</button></div></section>
     ${SKCloud.usageMount?(setTimeout(()=>SKCloud.usageMount(document.getElementById('sk-usage'))),'<div id="sk-usage"></div>'):''}`;
@@ -2871,7 +3032,8 @@ async function openDesktopSettings(){
   S.dcfg=Object.assign({provider:'none',model:'claude-opus-5-5',ollamaUrl:'http://localhost:11434',ollamaModel:'',numCtx:16384,oaiUrl:'http://localhost:1234/v1',oaiModel:''},await DESK.ai.getConfig());
   const v=await DESK.version().catch(()=>'');
   openModal(`<h2 id="mt">Instellingen</h2>
-    <section style="display:grid;gap:10px"><p class="subh" style="margin:0">AI-hulp</p>
+    ${themeHtml()}
+    <section class="setsec"><p class="subh">AI-hulp</p>
       <div class="field"><label for="ds-prov">Welke AI wil je gebruiken?</label><select id="ds-prov">
         <option value="none">Geen AI: alles werkt, zonder AI-knoppen</option>
         <option value="claude">Claude via een API-sleutel (betaald per gebruik)</option>
@@ -2880,18 +3042,18 @@ async function openDesktopSettings(){
       <div id="ds-fields" class="form"></div>
       <div class="row"><button class="btn" data-act="dsTest" id="ds-testbtn">Test verbinding</button><span class="muted" id="ds-status" role="status" style="font-size:13px"></span><span class="spacer"></span><button class="btn primary" data-act="dsSave">Bewaar</button></div>
     </section>
-    <section style="display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px"><p class="subh" style="margin:0">Je gegevens</p>
+    <section class="setsec"><p class="subh">Je gegevens</p>
       <p class="muted" style="font-size:13.5px">Alles staat op deze computer. Elke dag wordt automatisch een reservekopie gemaakt; de laatste veertien worden bewaard.</p>
       <div class="row"><button class="btn" data-act="export" data-v="backup">Volledige back-up exporteren</button><button class="btn" data-act="bkImport">Back-up importeren</button><button class="btn ghost" data-act="dsOpenData">Gegevensmap openen</button></div>
     </section>
     ${accountHtml()}
-    ${DESK.sync&&!(window.SKCloud&&SKCloud.user)?`<section style="display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px"><p class="subh" style="margin:0">Synchroniseren</p>
+    ${DESK.sync&&!(window.SKCloud&&SKCloud.user)?`<section class="setsec"><p class="subh">Synchroniseren</p>
       <div id="ds-sync" style="display:grid;gap:10px">${syncHtml()}</div></section>`:''}
-    ${DESK.spell&&DESK.spell.status?`<section style="display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px"><p class="subh" style="margin:0">Spellingscontrole</p>
+    ${DESK.spell&&DESK.spell.status?`<section class="setsec"><p class="subh">Spellingscontrole</p>
       ${book()?`<div class="field" style="max-width:360px"><label for="set-lang">Taal van “${esc(book().title||'dit boek')}”</label><select id="set-lang">${langOptions(bookLang())}</select>
       <p class="hint">Bepaalt de spellingscontrole en de taal die de AI gebruikt. Elk boek heeft zijn eigen taal.</p></div>`:''}
       <p class="muted" style="font-size:13.5px;margin:0" id="ds-spell">Bezig met nakijken…</p></section>`:''}
-    ${DESK.update?`<section style="display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px"><p class="subh" style="margin:0">Updates</p>
+    ${DESK.update?`<section class="setsec"><p class="subh">Updates</p>
       <div class="row" id="ds-upd">${updHtml()}</div></section>`:''}
     <div class="row"><span class="faint" style="font-size:12px">Schrijfkamer ${esc(v)}</span><span class="spacer"></span><button class="btn" data-act="closeModal">Sluit</button></div>`,'wide');
   $('#ds-prov').value=S.dcfg.provider;
@@ -2972,15 +3134,19 @@ const aiOn=()=>!!(sample&&S.settings&&S.settings.ai);
 function openSettings(){
   if(DESK) return openDesktopSettings();
   openModal(`<h2 id="mt">Instellingen</h2>
+    ${themeHtml()}
+    <section class="setsec"><p class="subh">AI-hulp</p>
     <label class="tick" style="font-size:15px;color:var(--ink);gap:10px"><input type="checkbox" id="set-ai" ${S.settings.ai?'checked':''} ${sample?'':'disabled'}> Claude-functies gebruiken</label>
     <p class="muted" style="font-size:13.5px">Toont “Wat schrijf ik hierna?”, de consistentiecheck, de taalcheck, de ideeëngenerator, feedback na een sessie en voorstellen in je marketingplan. Elke vraag telt mee in je eigen gebruik van Claude. Staat dit uit, dan werkt de app volledig zonder AI.</p>
     ${sample?'':window.SKCloud?'<p class="faint" style="font-size:13px">AI-hulp werkt in de desktopapp.</p>':'<p class="faint" style="font-size:13px">Niet beschikbaar in deze weergave. Open de pagina in claude.ai om Claude te gebruiken.</p>'}
+    </section>
     ${accountHtml()}
     ${updSectionHtml()}
-    ${book()?`<div class="field" style="max-width:360px"><label for="set-lang">Taal van “${esc(book().title||'dit boek')}”</label><select id="set-lang">${langOptions(bookLang())}</select>
-      <p class="hint">Bepaalt de spellingscontrole en de taal die de AI gebruikt. Elk boek heeft zijn eigen taal.</p></div>`:''}
-    <div class="row"><span class="spacer"></span><button class="btn primary" data-act="closeModal">Klaar</button></div>`);
+    ${book()?`<section class="setsec"><p class="subh">Taal</p><div class="field" style="max-width:360px"><label for="set-lang">Taal van “${esc(book().title||'dit boek')}”</label><select id="set-lang">${langOptions(bookLang())}</select>
+      <p class="hint">Bepaalt de spellingscontrole en de taal die de AI gebruikt. Elk boek heeft zijn eigen taal.</p></div></section>`:''}
+    <div class="row"><span class="spacer"></span><button class="btn primary" data-act="closeModal">Klaar</button></div>`,'wide');
 }
+$('#modal').addEventListener('change',e=>{ if(e.target.name==='sk-theme'){ prefs.theme=e.target.value; savePrefs(); applyTheme(); } });
 $('#modal').addEventListener('change',e=>{
   if(e.target.id==='set-ai'){ S.settings.ai=e.target.checked; queue(P.settings(),S.settings,0); render(); toast(S.settings.ai?'Claude-functies staan aan':'Claude-functies staan uit'); }
 });
@@ -3099,7 +3265,7 @@ function renderCkNotes(open){
     <summary><b>Jouw opmerkingen voor de controle</b>${list.length?` <span class="faint">(${list.length})</span>`:''}</summary>
     <p class="muted" style="font-size:13.5px;margin:6px 0 10px">Schrijf hier wat de controle moet weten, bijvoorbeeld wat je bewust hebt veranderd of welke oudere versie niet meer geldt. Ze gelden voor alle hoofdstukken van dit boek en gaan voor op je kaarten, je synopsis en eerdere hoofdstukken.</p>
     ${list.map(n=>`<div class="cknote">
-      <textarea class="grow" rows="2" data-cknote="${esc(n.id)}" aria-label="Opmerking voor de controle" placeholder="Bijvoorbeeld: Kaelen heeft nu bruine ogen; de oude personagekaart klopt niet meer.">${esc(n.text)}</textarea>
+      <textarea class="grow" rows="2" data-cknote="${esc(n.id)}" aria-label="Opmerking voor de controle" placeholder="Bijvoorbeeld: Ruben heeft nu bruine ogen; de oude personagekaart klopt niet meer.">${esc(n.text)}</textarea>
       <div class="row">${n.chapterId&&chName(n.chapterId)?`<span class="faint" style="font-size:12.5px">Geschreven bij ${chName(n.chapterId)}</span>`:''}<span class="spacer"></span><button class="btn ghost sm" data-act="ckNoteDel" data-id="${esc(n.id)}" data-confirm="Zeker?">Verwijder</button></div>
     </div>`).join('')}
     <button class="btn sm" data-act="ckNoteAdd">+ Opmerking</button>
@@ -3257,7 +3423,7 @@ function renderCheck(){
       ${x.statusMsg?`<p class="muted"><b>Nagekeken${x.checkedAt?` (${vDate(x.checkedAt)})`:''}:</b> ${esc(x.statusMsg)}</p>`:''}
       ${x.bron&&!done?`<p class="src">Botst met: ${esc(x.bron)}</p>`:''}
       ${x.suggestie&&!done?`<p class="muted"><b>Mogelijke oplossing:</b> ${esc(x.suggestie)}</p>`:''}
-      <div class="row">${x.citaat&&!done?`<button class="btn sm" data-act="ckShow" data-i="${i}">Toon in tekst</button>`:''}${!done&&(x.replyOpen||x.reply)?`<div class="ckreply"><label class="lbl" for="ckr-${i}" style="margin:0">Jouw reactie op dit punt</label>
+      ${!done&&(x.replyOpen||x.reply)?`<div class="ckreply"><label class="lbl" for="ckr-${i}" style="margin:0">Jouw reactie op dit punt</label>
         <textarea class="grow" rows="2" id="ckr-${i}" data-ckreply="${i}" placeholder="Bijvoorbeeld: dit is bewust veranderd, de kaart is verouderd. Of: dit gebeurt pas in hoofdstuk 4.">${esc(x.reply||'')}</textarea>
         <span class="faint" style="font-size:12.5px">Klik daarna op “Kijk opnieuw na”. Claude kijkt dan met je reactie erbij en laat het punt vallen als ze klopt.</span></div>`:''}
       <div class="row">${x.citaat&&!done?`<button class="btn sm" data-act="ckShow" data-i="${i}">Toon in tekst</button>`:''}${done||x.replyOpen||x.reply?'':`<button class="btn sm" data-act="ckNote" data-i="${i}" title="Schrijf waarom dit klopt of wat er veranderd is, en laat het punt daarna opnieuw nakijken">Reageer</button>`}<button class="btn sm ${x.reply&&!done?'primary':''}" data-act="ckRe" data-i="${i}" ${working?'disabled':''} title="Kijk alleen dit punt opnieuw na in je huidige tekst${x.reply?', met je reactie erbij':''}">Kijk opnieuw na</button><button class="btn ghost sm" data-act="ckHide" data-i="${i}">${done?'Verberg':'Negeer'}</button></div>
@@ -3317,7 +3483,7 @@ function buildTcPrompt(c){
   L.push('## Opdracht',
     'Meld: spelfouten en tikfouten; grammaticafouten (bijvoorbeeld onderwerp en werkwoord die niet kloppen, een verkeerde werkwoordsvorm); verwarde woorden (zoals to/too, its/it\'s, then/than, your/you\'re, of/off, lose/loose); woorden uit een andere taal die er per ongeluk tussen staan; fouten in leestekens, vooral bij dialoog (een ontbrekend aanhalingsteken, een verkeerde komma of punt bij de dialoogzin); dubbele woorden of spaties; en namen die afwijken van de vaste namen of van hoe ze elders in deze tekst gespeld zijn.',
     'Tijdswissels: meld alleen een wissel die duidelijk per ongeluk lijkt, zoals één werkwoord in de verleden tijd midden in een passage die in de tegenwoordige tijd staat. Een terugblik of herinnering in de verleden of voltooide tijd is geen fout.',
-    'Tekst tussen enkele aanhalingstekens (\'zo\') is een gedachte van een personage; dat is een bewuste keuze van de schrijver en geen fout in de leestekens.',
+    ...(thoughtsOn(b)?['Tekst tussen enkele aanhalingstekens (\'zo\') is een gedachte van een personage; dat is een bewuste keuze van de schrijver en geen fout in de leestekens.']:[]),
     'Meld geen stijlkeuzes, geen zinnen die anders "mooier" zouden zijn, geen spreektaal in dialoog, geen bewuste zinsfragmenten en geen herhaling. Herschrijf nooit een zin. Verzin geen fouten; is de tekst foutloos, geef dan een lege lijst.',
     'Per fout: "citaat" is een korte passage van 4 tot 12 woorden, letterlijk en teken voor teken overgenomen uit de tekst, met de fout erin, zodat ze terug te vinden is. "fout" is het exacte stuk binnen het citaat dat moet veranderen, zo kort mogelijk (meestal één woord of leesteken). "goed" is wat er in de plaats van dat stuk moet komen, en niets meer. "uitleg" is een korte uitleg in het Nederlands.',
     `"soort" is één van: ${TC_KINDS.join(', ')}.`,
@@ -3612,6 +3778,7 @@ function renderFr(){
   const F=S.fr, out=$('#fr-out'), go=$('#fr-go'); if(!out) return;
   go.disabled=!F.total; go.textContent=F.total?`${F.r?'Vervang':'Verwijder'} alle ${nf(F.total)}`:'Vervang alle';
   go.dataset.confirm=`Echt alle ${nf(F.total)} verwijderen?`;
+  go.classList.toggle('primary',!(F.total&&!F.r)); go.classList.toggle('danger',!!F.total&&!F.r);
   const done=F.undo?`<div class="row" style="margin-bottom:10px"><span style="color:var(--ok)">${nf(F.undo.n)} keer “${esc(F.undo.q)}” vervangen door “${esc(F.undo.r)}”.</span><span class="spacer"></span><button class="btn sm" data-act="frUndo">Maak ongedaan</button></div>`:'';
   if(!F.q){ out.innerHTML=done+'<p class="muted" style="font-size:13.5px">Typ wat je zoekt. Je ziet eerst alle treffers; er verandert pas iets als je op Vervang klikt.</p>'; return; }
   if(!F.total){ out.innerHTML=done+`<p class="muted" style="font-size:13.5px">Geen treffers voor “${esc(F.q)}”.</p>`; return; }
@@ -3696,8 +3863,8 @@ $('#lightbox').addEventListener('click',e=>{
 /* ================= modal & toast ================= */
 function openModal(html,cls=''){
   const m=$('#modal');
-  m.innerHTML=`<div class="modal-back" data-act="closeModal" data-self="1"><div class="modal panel ${cls}" role="dialog" aria-modal="true" aria-labelledby="mt">${html}</div></div>`;
-  m.hidden=false; m.querySelector('input,textarea')?.focus();
+  m.innerHTML=`<div class="modal-back" data-act="closeModal" data-self="1"><div class="modal panel ${cls}" role="dialog" aria-modal="true" aria-labelledby="mt" tabindex="-1"><button class="mx" type="button" data-act="closeModal" aria-label="Sluit" title="Sluit (Esc)">✕</button>${html}</div></div>`;
+  m.hidden=false; (m.querySelector('input:not([type=radio]):not([type=checkbox]),textarea')||m.querySelector('.modal')).focus();
 }
 function closeModal(){ const m=$('#modal'); m.hidden=true; m.innerHTML=''; }
 let toastT=null;
@@ -4020,9 +4187,12 @@ function hlShift(c,oldT,newT){
     m.at=na; m.len=nb-na; m.quote=newT.slice(na,nb);
   }
 }
-// Gedachten: tekst tussen enkele aanhalingstekens, binnen één alinea. Een apostrof in een woord (don't, Rynara's) telt niet:
+// Gedachten: tekst tussen enkele aanhalingstekens, binnen één alinea. Een apostrof in een woord (don't, Ada's) telt niet:
 // een openend teken staat aan het begin van een woord, een sluitend teken niet vlak voor een letter.
 const THOUGHT_RE=/(^|[\s(\[“"—–-])(['‘])(?=[^\s'’])([^\n]*?[^\s'‘])(['’])(?=$|[\s.,;:!?)\]”"—–…-])/gm;
+// In Nederlandse boeken staat dialoog vaak tussen enkele aanhalingstekens; daar staat dit uit tot je het bij Boek aanzet.
+// Koos je nooit een taal (oudere boeken), dan blijft het aan: bookLang() zegt dan wel 'nl', maar dat is maar een gok.
+const thoughtsOn=(b=book())=>!!b&&(b.thoughts!=null?!!b.thoughts:b.lang!=='nl');
 function thoughtRanges(t){
   const out=[]; let m; THOUGHT_RE.lastIndex=0;
   while((m=THOUGHT_RE.exec(String(t||'')))){ const a=m.index+m[1].length; out.push({a,b:a+1+m[3].length+1}); }
@@ -4031,12 +4201,12 @@ function thoughtRanges(t){
 function hlRender(){
   const el=$('#ch-text'), back=$('#ch-hl'), c=curCh(); if(!el||!back||!c) return;
   const t=el.value;
-  const ms=marksOf(c).filter(m=>!m.lost&&m.len>0), th=thoughtRanges(t), vis=th.length>0;
+  const ms=marksOf(c).filter(m=>!m.lost&&m.len>0), th=thoughtsOn()?thoughtRanges(t):[], vis=th.length>0;
   el.classList.toggle('ghost',vis); back.classList.toggle('vis',vis);
   if(!ms.length&&!vis){ back.innerHTML=''; return; }
   const cs=getComputedStyle(el);
   MIRROR_PROPS.forEach(k=>{ back.style[k]=cs[k]; });
-  back.style.width=el.offsetWidth+'px'; back.style.height='auto'; back.lang=el.lang||document.documentElement.lang||'';
+  back.style.width=el.getBoundingClientRect().width+'px'; back.style.height='auto'; back.lang=el.lang||document.documentElement.lang||'';
   // knip de tekst op alle grenzen van markeringen, gedachten en hun aanhalingstekens, en geef elk stukje zijn opmaak
   const pts=new Set([0,t.length]);
   ms.forEach(m=>{ pts.add(Math.min(m.at,t.length)); pts.add(Math.min(m.at+m.len,t.length)); });

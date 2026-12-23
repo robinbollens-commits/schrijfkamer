@@ -34,6 +34,7 @@ contextBridge.exposeInMainWorld('desktop', {
     onEvent: fn => { aiListeners.add(fn); return () => aiListeners.delete(fn); },
   },
   version: () => ipcRenderer.invoke('app:version'),
+  ui: { theme: t => ipcRenderer.invoke('ui:theme', t) },
   sync: {
     status: () => ipcRenderer.invoke('sync:status'),
     choose: () => ipcRenderer.invoke('sync:choose'),

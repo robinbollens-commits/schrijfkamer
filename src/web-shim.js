@@ -30,6 +30,9 @@
       install: () => ask('update-install').then(r => r.status),
       onStatus: f => { updSubs.push(f); },
     };
+    // Vanaf app 1.10.0 kleuren de balken boven en onder mee met het thema; een oudere app kent dit bericht niet.
+    const [major, minor] = appVersion.split('.').map(Number);
+    if (major > 1 || (major === 1 && minor >= 10)) window.SKAppTheme = t => { ask('theme', t).catch(() => {}); };
     // Zelf zoeken naar een nieuwe app-versie, hoogstens om de 6 uur.
     addEventListener('load', () => setTimeout(() => {
       const K = 'schrijfkamer:app-update-checked';

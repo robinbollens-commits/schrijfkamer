@@ -5,7 +5,7 @@ Schrijfkamer is een app om boeken te plannen en te schrijven: manuscript per hoo
 - **Taal met de gebruiker:** altijd Nederlands. De UI is ook Nederlands.
 - **Toon:** Robin wil een adviseur, geen ja-knikker. Benoem fouten en risico's eerst, zonder loze lof, en geef zekerheid aan met [Certain], [Likely] of [Guessing].
 - **Repository:** `robinbollens-commits/schrijfkamer` (openbaar, nodig voor de auto-update).
-- **Huidige release:** 1.9.8. Account-sync via Firebase staat aan; er is een Android-app, en op iPhone/iPad werkt de webversie als app op het beginscherm.
+- **Huidige release:** 1.10.0. Account-sync via Firebase staat aan; er is een Android-app, en op iPhone/iPad werkt de webversie als app op het beginscherm.
 
 ## Stand van zaken
 
@@ -138,7 +138,7 @@ Schrijfkamer is een app om boeken te plannen en te schrijven: manuscript per hoo
 
 **1.9.8: gedachten tussen enkele aanhalingstekens worden schuin getoond.** Robin gebruikt dit voor wat een personage denkt.
 
-- `thoughtRanges` gebruikt `THOUGHT_RE`. Een openend `'`/`‘` staat aan het begin van een woord, een sluitend `'`/`’` niet vlak voor een letter, en alles blijft binnen één alinea. Apostrofs zoals don't, Kaelen's en elves' tellen dus niet.
+- `thoughtRanges` gebruikt `THOUGHT_RE`. Een openend `'`/`‘` staat aan het begin van een woord, een sluitend `'`/`’` niet vlak voor een letter, en alles blijft binnen één alinea. Apostrofs zoals don't, Ada's en elves' tellen dus niet.
 - Een `<textarea>` kan geen deel van de tekst cursief tonen. Daarom:
   - Zodra er een gedachte in het hoofdstuk staat, krijgt het tekstvak de klasse `ghost` (doorzichtige tekst, de cursor blijft zichtbaar).
   - De laag `#ch-hl` (`.vis`) toont dan de hele tekst, met de gedachten in `.th`.
@@ -149,6 +149,30 @@ Schrijfkamer is een app om boeken te plannen en te schrijven: manuscript per hoo
   - In `src/schrijfkamer.html` zonder build ontbreekt `'SK Upright'`, dus daar klopt de uitlijning niet. Test met de build.
 - De export "Manuscript (.md)" zet gedachten om naar `*cursief*`, zonder de aanhalingstekens. De .txt-export houdt ze zoals ze zijn.
 - De Taalcheck-prompt zegt dat `'…'` een gedachte is en geen fout in de leestekens.
+
+**1.10.0: kleurenthema's en een opgefriste interface.** Robin vroeg om de UI na te kijken en om thema's in de instellingen.
+
+- **Thema's:** kaarslicht (standaard), middernacht, dennenbos, bordeaux, schemering en grafiet zijn donker; perkament, daglicht en lavendel zijn licht.
+  - Elk thema is één blok `[data-theme="…"]` bovenaan de CSS. Alle kleuren in de app komen uit die variabelen. Zet dus nergens een vaste kleur, behalve op foto's (lightbox, eigen banner).
+  - Een thema toevoegen: een blok in de CSS en een regel in `THEMES`. Een licht thema hoort ook in de regel met `--shade`, `--scrim`, `--tshadow` en `--af`.
+  - Minimale contrasten op `--paper`, `--surface`, `--sunk` en `--wash`: `--ink` 9:1, `--muted` 5,5:1, `--faint` en `--pencil` 4,5:1. `--af` is de demping van afgehandelde punten.
+  - De keuze staat in `prefs.theme` en geldt per toestel. Er is bewust geen stand "automatisch".
+  - Een klein script vóór `<div class="app">` zet het thema vóór de eerste weergave, zodat een licht thema niet eerst donker oplicht.
+  - `applyTheme()` meldt de kleur aan de buitenkant: op de desktop via `desktop.ui.theme` (titelbalk, `nativeTheme`), in de Android-app via `window.SKAppTheme` (bericht `{type:'theme', bg, dark}`, vanaf app 1.10.0; de app bewaart de kleur voor de volgende start).
+  - **Valkuil:** `applyTheme()` draait al tijdens het laden, vóór `const DESK`. Gebruik daar `window.desktop`. Met `DESK` startte de desktopapp niet, en in de browsertest viel dat niet op.
+- **Fase van een hoofdstuk:** een rondje dat zich vult (`--st0` tot `--st4`, één tint van licht naar vol) en groen (`--st5`) bij "Klaar". Vroeger hadden verschillende fases dezelfde kleur.
+- **Manuscript:** smalle banner, en de statusregel (`.edfoot`) loopt over de hele breedte van het blad. Ze staat in `.sheet`, niet meer in `.inner`.
+- **Banners:** de titel op de banner is de `<h1>` van de pagina; de dubbele koppen eronder zijn weg. Eigen klassen: `v-<onderdeel>`, `beeld`, `omslag`.
+- **Vensters:** elk venster heeft een sluitknop (`.mx`) die blijft staan bij het scrollen.
+- **Voortgang:** de schrijfkalender toont zoveel weken als er passen (`heatWeeks`, 12 tot 53), en alle hoofdstukbalken hebben dezelfde schaal, met een streepje voor het doel.
+- **Gedachten per boek:** `book.thoughts`, een vinkje bij Boek. Zonder keuze staat het aan, behalve in een boek waar "Nederlands" echt gekozen is: daar staat dialoog vaak tussen ' '.
+  - Let op: `bookLang()` geeft ook 'nl' als er nooit een taal gekozen is. Bij oudere boeken is dat vaak zo. Kijk daarom naar `b.lang` zelf.
+- **Open voorstel (nog niet gebouwd):** de knoppenbalk bij Manuscript in één rij, met de zelden gebruikte knoppen achter "⋯". Nu zijn het 13 knoppen: 2 rijen op de pc, 4 op een iPad in liggende stand. Bouw dit pas als Robin ja zegt.
+- **Getest:** alle schermen in de browser op zes schermmaten, het contrast van elke tekst in negen thema's, en de laag achter de tekst pixel voor pixel. Ook de echte Electron-app (eigen testmap) en de Android-app in de emulator. Niet getest op een echte gsm of iPad.
+- **Zo test je de echte apps vóór een release:**
+  - Desktop: bouw met `SK_FIREBASE_CONFIG=/nonexistent.json` (dan zonder account), start Electron met `SCHRIJFKAMER_DATA=<testmap>` en `--remote-debugging-port`. De documenten staan in `schrijfkamer-data.json` onder `data/users/desktop/…`. Bouw daarna gewoon opnieuw.
+  - Ontbreekt `node_modules/electron/dist`, voer dan `node node_modules/electron/install.js` uit.
+  - Android: installeer de build met `-PskDebuggable=true` en vervang de online bestanden via het DevTools-protocol (`Fetch.fulfillRequest`, met `Network.setCacheDisabled` en `Network.setBypassServiceWorker`). Geef de pagina een nagemaakte `localStorage`, zodat er geen testboek in de emulator of in een account belandt.
 
 **Waarschuwingen:**
 
