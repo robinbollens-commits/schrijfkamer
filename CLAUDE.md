@@ -173,7 +173,7 @@ Schrijfkamer is een app om boeken te plannen en te schrijven: manuscript per hoo
   - Ontbreekt `node_modules/electron/dist`, voer dan `node node_modules/electron/install.js` uit.
   - Android: installeer de build met `-PskDebuggable=true` en vervang de online bestanden via het DevTools-protocol (`Fetch.fulfillRequest`, met `Network.setCacheDisabled` en `Network.setBypassServiceWorker`). Geef de pagina een nagemaakte `localStorage`, zodat er geen testboek in de emulator of in een account belandt.
 
-**1.11.0: de knoppenbalk bij Manuscript staat in één rij.** Robin keurde eerst een schets goed. Vroeger waren het 13 knoppen in 2 rijen op de pc en 4 op een iPad in liggende stand.
+**1.11.0: de knoppenbalk bij Manuscript staat in één rij.** Robin keurde eerst een schets goed. Vroeger stonden er tot 16 knoppen en velden, in 2 tot 4 rijen. Op een liggende iPad zie je nu 9 regels tekst in plaats van 6 à 7.
 
 - **Indeling** (`edToolsHtml`): fase, perspectief, doel, de AI-knoppen, Naslag, Focusmodus en ⋯.
   - In het menu achter ⋯ staan: naar voren, naar achteren, nieuw hoofdstuk hierna, herschrijf van nul, bewerk een kopie, sessie, sprint en verwijderen.
@@ -295,6 +295,7 @@ npm run dist                            # Windows-installer (op Windows)
 - In een workflow-YAML geeft een onaangehaalde `: ` in een `run:`-regel "workflow file issue". Gebruik dan een block scalar (`|`).
 - Firestore-documentpaden moeten een even aantal segmenten hebben, vandaar `library/assets/<id>`.
 - De single-instance-lock moet ná `app.setPath` komen.
+- Mislukt "Webversie publiceren" met `No artifacts named "github-pages"`, dan was GitHub te traag met het pakket en is er niets mis met de code (gebeurd bij 1.11.0). Start de workflow opnieuw, of push een wijziging in alleen `README.md`: dat start de webversie wel en de installer niet.
 
 **Testen:**
 
