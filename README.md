@@ -21,6 +21,10 @@ De app zoekt zelf naar nieuwe versies: bij het opstarten en daarna om de zes uur
 
 Dit werkt alleen als de repository openbaar is. Bij een privé-repository meldt de app dat er geen openbare updates te vinden zijn, en installeer je nieuwe versies zelf.
 
+## Kleurenthema
+
+Kies bij **Instellingen → Kleurenthema** uit negen thema’s: zes donkere en drie lichte. De keuze geldt per toestel, dus op je gsm kun je een ander thema kiezen dan op je pc.
+
 ## Account en sync op al je toestellen
 
 Met een account (Firebase, gratis) staan je boeken online en zijn ze dezelfde op je pc, je laptop en je gsm, ook offline. Inloggen is dan verplicht; elke schrijver heeft een eigen account en ziet alleen zijn eigen boeken. Instellen: zie [FIREBASE.md](FIREBASE.md).
