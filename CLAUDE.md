@@ -5,7 +5,7 @@ Schrijfkamer is een app om boeken te plannen en te schrijven: manuscript per hoo
 - **Taal met de gebruiker:** altijd Nederlands. De UI is ook Nederlands.
 - **Toon:** Robin wil een adviseur, geen ja-knikker. Benoem fouten en risico's eerst, zonder loze lof, en geef zekerheid aan met [Certain], [Likely] of [Guessing].
 - **Repository:** `robinbollens-commits/schrijfkamer` (openbaar, nodig voor de auto-update).
-- **Huidige release:** 1.10.0. Account-sync via Firebase staat aan; er is een Android-app, en op iPhone/iPad werkt de webversie als app op het beginscherm.
+- **Huidige release:** 1.11.0. Account-sync via Firebase staat aan; er is een Android-app, en op iPhone/iPad werkt de webversie als app op het beginscherm.
 
 ## Stand van zaken
 
@@ -167,12 +167,33 @@ Schrijfkamer is een app om boeken te plannen en te schrijven: manuscript per hoo
 - **Voortgang:** de schrijfkalender toont zoveel weken als er passen (`heatWeeks`, 12 tot 53), en alle hoofdstukbalken hebben dezelfde schaal, met een streepje voor het doel.
 - **Gedachten per boek:** `book.thoughts`, een vinkje bij Boek. Zonder keuze staat het aan, behalve in een boek waar "Nederlands" echt gekozen is: daar staat dialoog vaak tussen ' '.
   - Let op: `bookLang()` geeft ook 'nl' als er nooit een taal gekozen is. Bij oudere boeken is dat vaak zo. Kijk daarom naar `b.lang` zelf.
-- **Open voorstel (nog niet gebouwd):** de knoppenbalk bij Manuscript in één rij, met de zelden gebruikte knoppen achter "⋯". Nu zijn het 13 knoppen: 2 rijen op de pc, 4 op een iPad in liggende stand. Bouw dit pas als Robin ja zegt.
 - **Getest:** alle schermen in de browser op zes schermmaten, het contrast van elke tekst in negen thema's, en de laag achter de tekst pixel voor pixel. Ook de echte Electron-app (eigen testmap) en de Android-app in de emulator. Niet getest op een echte gsm of iPad.
 - **Zo test je de echte apps vóór een release:**
   - Desktop: bouw met `SK_FIREBASE_CONFIG=/nonexistent.json` (dan zonder account), start Electron met `SCHRIJFKAMER_DATA=<testmap>` en `--remote-debugging-port`. De documenten staan in `schrijfkamer-data.json` onder `data/users/desktop/…`. Bouw daarna gewoon opnieuw.
   - Ontbreekt `node_modules/electron/dist`, voer dan `node node_modules/electron/install.js` uit.
   - Android: installeer de build met `-PskDebuggable=true` en vervang de online bestanden via het DevTools-protocol (`Fetch.fulfillRequest`, met `Network.setCacheDisabled` en `Network.setBypassServiceWorker`). Geef de pagina een nagemaakte `localStorage`, zodat er geen testboek in de emulator of in een account belandt.
+
+**1.11.0: de knoppenbalk bij Manuscript staat in één rij.** Robin keurde eerst een schets goed. Vroeger waren het 13 knoppen in 2 rijen op de pc en 4 op een iPad in liggende stand.
+
+- **Indeling** (`edToolsHtml`): fase, perspectief, doel, de AI-knoppen, Naslag, Focusmodus en ⋯.
+  - In het menu achter ⋯ staan: naar voren, naar achteren, nieuw hoofdstuk hierna, herschrijf van nul, bewerk een kopie, sessie, sprint en verwijderen.
+  - In de focusmodus staan sessie en sprint gewoon in de balk en is er geen ⋯.
+- **Passend maken:** `fitTools()` probeert de indelingen in `FIT` van ruim naar krap en zet de eerste die past in `data-fit`. De CSS beslist per woord wat er gebeurt:
+  - `kort`: kortere woorden. `doel` en `pov`: het veld verhuist naar ⋯. `ai`: de AI-knoppen worden één knop "AI-hulp ▾".
+  - `rij2` is een noodoplossing voor een kolom onder ongeveer 430 px.
+  - Doel en perspectief staan daardoor twee keer in de pagina (balk en menu). `handleBind` houdt ze gelijk.
+  - Voeg je een knop toe, kijk dan op alle breedtes. Wat uit de balk verdwijnt, moet in een menu staan.
+- **Menu's:** `edMenu(v)` opent en sluit zonder het scherm opnieuw te tekenen (`S.edMenu`: `'meer'`, `'ai'` of `null`).
+  - Na een keuze gaat het menu dicht, behalve na de acties in `ED_BLIJFT` (verplaatsen en verwijderen).
+  - Een tik ernaast sluit het via `pointerdown`, want op een iPad geeft een tik op een lege plek geen `click`.
+  - Escape sluit eerst het menu, dan het paneel op de gsm, dan de focusmodus.
+- **Gsm:** de hele balk zit in het paneel achter ⋯ bovenaan het scherm (`showTools`, `S.msTools`), met het menu opengeklapt.
+- **Verwijderen** opent daarna het hoofdstuk ernaast. Op de gsm ga je terug naar de lijst.
+- **Opgelost:**
+  - Op de gsm bleef het scherm leeg als je vanuit de focusmodus terugging naar de lijst, omdat `body.focus` de lijst verbergt. `msOpenList()` zet de focusmodus nu uit.
+  - `soft()` wacht tot een ingedrukte knop is losgelaten. Anders verving het opslaan de knop onder je vinger en ging de klik verloren, bijvoorbeeld bij snel verplaatsen.
+- **Valkuil:** kent een browser `:has()` niet, dan vervalt de hele CSS-regel. Zet `:has()` dus altijd in een eigen regel.
+- **Getest:** elke kolombreedte van 340 tot 1500 px, met en zonder AI, met naslag en met een heel lange naam. Verder muis, toetsenbord, de gsm-indeling, de contrasten in alle thema's, de echte Electron-app en de Android-app in de emulator (met de echte terugknop). Niet getest op een echte gsm of iPad.
 
 **Waarschuwingen:**
 

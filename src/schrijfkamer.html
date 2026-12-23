@@ -215,10 +215,57 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pencil);
 .chi .chw{font-family:var(--f-num);font-size:11.5px;color:var(--faint)}
 @media (min-width:901px) and (max-width:1640px){ .chlist>.row .lbl{display:none} }
 .chsum{font-size:12.5px;color:var(--muted);padding:8px;border-top:1px solid var(--line)}
-.edtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
-.edtools select,.edtools input{width:auto;padding:6px 8px;font-size:13.5px}
+/* De knoppenbalk boven je tekst staat in één rij. fitTools() zet in data-fit wat daarvoor korter moet of verhuist:
+   kort = kortere woorden, doel = woorddoel in ⋯, ai = de AI-knoppen samen, pov = perspectief in ⋯, rij2 = in een heel smal venster toch twee rijen. */
+.edtools{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.edtools>*{flex:none}
+.edtools>.spacer{flex:1 1 0}
+.edtools select,.edtools input{width:auto;padding:6px 8px;font-size:13.5px;color:var(--ink)}
 .edtools .goal-in{width:96px}
 .edtools label{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.edtools>.f-pov{flex:0 1 auto;min-width:184px}
+.edtools>.f-pov select{flex:0 1 auto;min-width:0}
+.edtools>.f-pov:has(option[value=""]:checked){min-width:112px}
+.edtools>.f-pov:has(option[value=""]:checked) .lng{display:none}
+.edtools .krt,.edtools>.ai1,.edmenu .mvel,.edmenu .mvel .f-pov{display:none}
+.edtools>.ai3{display:flex;gap:8px}
+.edtools[data-fit~="kort"] .lng{display:none}
+.edtools[data-fit~="kort"] .krt{display:inline}
+.edtools[data-fit~="kort"]>.f-pov{min-width:112px}
+.edtools[data-fit~="doel"]>.f-doel,.edtools[data-fit~="pov"]>.f-pov,.edtools[data-fit~="ai"]>.ai3{display:none}
+.edtools[data-fit~="ai"]>.ai1{display:block}
+.edtools[data-fit~="doel"] .mvel{display:grid}
+.edtools[data-fit~="pov"] .mvel .f-pov{display:flex}
+.edtools[data-fit~="rij2"]{flex-wrap:wrap}
+/* het menu onder een knop in de balk: ⋯ en AI-hulp */
+.edpop{position:relative}
+.edpop>.btn .ico{width:18px;height:18px}
+.edmenu{display:none;position:absolute;z-index:40;top:calc(100% + 8px);right:0;width:274px;padding:6px;
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 44px var(--shade)}
+.edpop.open>.edmenu{display:grid}
+.edmenu button,.edmenu label{display:flex;align-items:center;gap:11px;width:100%;min-width:0;min-height:37px;padding:7px 10px;border:0;border-radius:7px;
+  background:transparent;color:var(--ink);font-size:14px;line-height:1.3;text-align:left}
+.edmenu button{cursor:pointer}
+.edmenu button:hover{background:var(--sunk)}
+.edmenu button:disabled{opacity:.45;cursor:default;background:transparent}
+.edmenu :focus-visible{outline-offset:-2px}
+.edmenu .ico{width:18px;height:18px;flex:none;color:var(--muted)}
+.edmenu .mlab{flex:1;min-width:0}
+.edmenu .mlab small{display:block;font-size:12.5px;color:var(--muted)}
+.edmenu .f-pov .mlab,.edmenu .f-doel .mlab{flex:none}
+.edmenu .f-pov select{flex:1;min-width:0}
+.edmenu .f-doel .goal-in{margin-left:auto}
+.edmenu hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
+.edmenu .rood,.edmenu .rood .ico{color:var(--bad)}
+.edmenu .armed,.edmenu .armed:hover{background:var(--bad);color:var(--surface)}
+.edmenu .armed .ico{color:inherit}
+@media (pointer:coarse){ .edtools .esc{display:none} } /* geen Esc-toets op een gsm of tablet */
+/* tablet in liggende stand: vingergrote knoppen in de balk */
+@media (min-width:901px) and (pointer:coarse){
+  .edtools .btn,.edtools select,.edtools input{min-height:42px}
+  .edtools input,.edtools select{font-size:14.5px}
+  .edmenu button,.edmenu label{min-height:45px}
+}
 .sheet{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:clamp(22px,5vw,56px) clamp(16px,6vw,72px) 0;transition:border-color .2s}
 .sheet:focus-within{border-color:var(--faint)}
 .sheet .inner{max-width:68ch;margin-inline:auto}
@@ -234,7 +281,7 @@ textarea.prose:focus{box-shadow:none}
 .edfoot b{font-family:var(--f-num);font-weight:500;color:var(--ink)}
 .edfoot .meter{width:90px}
 .sprint{color:var(--pencil);font-family:var(--f-num)}
-body.focus .scenes,body.focus .side,body.focus .chlist,body.focus .edtools .meta,body.focus .syn,body.focus .synhr,body.focus .ms-head{display:none}
+body.focus .scenes,body.focus .side,body.focus .chlist,body.focus .syn,body.focus .synhr,body.focus .ms-head{display:none}
 body.focus .app{grid-template-columns:minmax(0,1fr)}
 /* Focusmodus: de knoppen (Naslag, sessie, sprint, Focus uit) blijven bovenaan staan tijdens het scrollen. */
 @media (min-width:901px){
@@ -242,10 +289,10 @@ body.focus .app{grid-template-columns:minmax(0,1fr)}
   body.focus .rwref{top:calc(env(safe-area-inset-top,0px) + 68px);max-height:calc(100vh - env(safe-area-inset-top,0px) - 190px)}
 }
 /* In de focusmodus houden de knoppen zich stil tot je ze nodig hebt. */
-body.focus .edtools [data-act="rwStart"]{display:none}
 @media (hover:hover) and (min-width:901px){
   body.focus .edtools>*{opacity:.4;transition:opacity .2s}
   body.focus .edtools:hover>*,body.focus .edtools:focus-within>*{opacity:1}
+  body.focus .edtools:has(.open)>*{opacity:1}
 }
 .rwgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,3vw,48px);align-items:start}
 .sheet.rw .inner{max-width:none}
@@ -789,8 +836,20 @@ body.focus .bannerwrap{display:none}
   .chi .chw{font-size:13px}
   .mback{display:flex;align-items:center;gap:6px;margin-bottom:8px}
   .mback .mbtitle{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;text-align:center;color:var(--muted)}
+  /* de knop ⋯ staat hier bovenaan het scherm en opent een paneel; het menu van de balk staat gewoon open in dat paneel */
   .ms:not(.tools) .edtools{display:none}
-  .edtools{padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+  .edtools{flex-wrap:wrap;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+  .edtools>.spacer,.edpop>.btn,.edmenu hr{display:none}
+  .edtools>.f-fase{order:-3;flex:1 1 120px}
+  .edtools>.f-doel{order:-2}
+  .edtools>.f-pov{order:-1;flex:1 1 100%}
+  .edtools>.f-pov select{flex:1}
+  .edtools>.btn{flex:1 1 38%}
+  .edtools>.ai3{flex:1 1 100%;flex-wrap:wrap}
+  .edtools>.ai3 .btn{flex:1 1 auto}
+  .edtools>.edpop:not(.ai1){flex:1 1 100%;border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
+  .edmenu{display:grid;position:static;width:auto;padding:0;border:0;border-radius:0;box-shadow:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 6px}
+  .edmenu button{min-height:46px;padding-inline:4px;gap:9px;font-size:14.5px}
   body.mwrite .bannerwrap{display:none}
   body.mwrite .sheet{border:0;background:transparent;padding:4px 0 0;border-radius:0;--blad:var(--paper)}
   body.mwrite .edfoot{margin-inline:0;padding-inline:max(0px,(100% - 81.6ch) / 2);background:var(--paper)}
@@ -833,6 +892,11 @@ body.focus .bannerwrap{display:none}
   .bsc{color:var(--faint);transition:transform .15s}
   .beat.open .bsc{transform:rotate(180deg)}
   .beat .bm select{min-height:44px;font-size:15px}
+}
+@media (min-width:600px) and (max-width:900px){
+  .edtools>.f-fase,.edtools>.f-doel,.edtools>.f-pov{order:0;flex:0 1 auto}
+  .edtools>.btn,.edtools>.ai3,.edtools>.ai3 .btn{flex:0 0 auto}
+  .edmenu{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
 </style>
@@ -1240,7 +1304,18 @@ async function boot(){
 
 /* ================= renderen ================= */
 const isEditing=()=>{ const a=document.activeElement; return !!(a && ($('#main').contains(a)||a.closest('#hlpop')) && a.matches('input,textarea,select')); };
-function soft(){ if(isEditing()){ S.dirty=true; return; } renderMain(); }
+// Een bijgewerkt document tekent het scherm opnieuw. Druk je net een knop in, dan wacht dat tot je losgelaten hebt:
+// anders wordt de knop onder je vinger vervangen en gaat de klik verloren (bijvoorbeeld twee keer snel "Naar voren").
+let drukVan=0, drukTot=0, softT=null;
+addEventListener('pointerdown',()=>{ drukVan=Date.now(); drukTot=0; },true);
+['pointerup','pointercancel','dragend'].forEach(k=>addEventListener(k,()=>{ drukTot=Date.now(); },true));
+const drukt=()=>{ const n=Date.now(); return drukVan>0&&n-drukVan<1500&&(!drukTot||n-drukTot<90); };
+function soft(){
+  if(isEditing()){ S.dirty=true; return; }
+  clearTimeout(softT);
+  if(drukt()){ softT=setTimeout(soft,60); return; }
+  renderMain();
+}
 function render(){ renderSide(); renderMain(); }
 
 const SECTIONS={overzicht:['',''],manuscript:['Manuscript','hoofdstuk voor hoofdstuk'],plot:['Plot','de ruggengraat van je verhaal'],
@@ -1273,6 +1348,20 @@ const NAV_PRIM=['overzicht','manuscript','plot','personages'];
 const ICON_MORE=ic('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>');
 const ICON_FIND=ic('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>');
 const ICON_SET=ic('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>');
+// pictogrammen in het menu van de knoppenbalk
+const MI={
+  up:ic('<path d="M12 19V5M6 11l6-6 6 6"/>'),
+  down:ic('<path d="M12 5v14M6 13l6 6 6-6"/>'),
+  plus:ic('<path d="M12 5v14M5 12h14"/>'),
+  pen:ic('<path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12.5 6.5l5 5"/>'),
+  copy:ic('<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/>'),
+  play:ic('<path d="M8 5.5v13l10.5-6.5z"/>'),
+  stop:ic('<rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/>'),
+  timer:ic('<circle cx="12" cy="13.5" r="7"/><path d="M12 9.5v4l2.5 1.5M10 3h4"/>'),
+  goal:ic('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>'),
+  eye:ic('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'),
+  del:ic('<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10.5 10.5v5.5M13.5 10.5v5.5"/>'),
+};
 const isPhone=()=>matchMedia('(max-width:900px)').matches;
 const NAV=[['overzicht','Overzicht'],['manuscript','Manuscript'],['plot','Plot'],['personages','Personages'],['wereld','Wereld'],['ideeen','Ideeën en research'],['voortgang','Voortgang'],['publicatie','Publicatie'],['auteur','Auteur'],['boek','Boek']];
 function renderSide(){
@@ -1326,6 +1415,8 @@ function renderMain(){
   const y=scrollY;
   // panelen met een eigen schuifbalk houden hun positie bij het opnieuw opbouwen
   const keep=['.rwref','.chlist'].map(q=>[q,m.querySelector(q)?.scrollTop||0]);
+  // een knop in de balk houdt de toetsenbordfocus
+  const fk=document.activeElement, fsel=fk&&fk.matches&&fk.matches('.edtools [data-act]')?['act','d','m','v'].filter(k=>fk.dataset[k]!=null).map(k=>`[data-${k}="${CSS.escape(fk.dataset[k])}"]`).join(''):'';
   if(!VIEWS[S.view]) S.view='overzicht';
   document.body.classList.toggle('mwrite',S.view==='manuscript'&&!!S.msWrite);
   // markeringen: kaartje dicht, en kijken of elk gemarkeerd stuk nog op zijn plaats staat
@@ -1336,10 +1427,13 @@ function renderMain(){
   m.querySelectorAll('textarea.grow').forEach(grow);
   hlRender();
   applyLang();
+  showTools(S.msTools);
   scrollTo(0,y);
   keep.forEach(([q,t])=>{ const el=m.querySelector(q); if(el&&t) el.scrollTop=t; });
   const tab=m.querySelector('.tabs .on'); if(tab) tab.parentElement.scrollLeft=tab.offsetLeft-(tab.parentElement.clientWidth-tab.offsetWidth)/2;
   tickSprint(); refreshSessionUi(); renderGen();
+  watchTools(); fitTools();
+  if(fsel&&document.activeElement===document.body) [...m.querySelectorAll('.edtools '+fsel)].find(b=>!b.disabled&&b.getClientRects().length)?.focus({preventScroll:true});
 }
 function grow(el){ el.style.height='auto'; el.style.height=(el.scrollHeight+2)+'px'; }
 // Tekstvakken groeien mee en hebben geen eigen schuifbalk, dus het venster moet de cursor volgen.
@@ -1506,6 +1600,74 @@ function vOverzicht(){
   </div>`;
 }
 
+/* ---------- de knoppenbalk boven je tekst ---------- */
+// Altijd één rij. Wat je elke dag gebruikt staat in de balk, de rest in het menu achter ⋯ (S.edMenu: 'meer', 'ai' of null).
+// Op de gsm zit de hele balk in een paneel achter ⋯ bovenaan het scherm (S.msTools) en staat het menu daar open.
+const menuKnop=(act,icon,label,attr='')=>`<button type="button" data-act="${act}" ${attr}><span class="ico" aria-hidden="true">${MI[icon]}</span><span class="mlab">${label}</span></button>`;
+function edToolsHtml(sel,i,rw){
+  const focus=document.body.classList.contains('focus'), id=esc(sel.id), aan=v=>S.edMenu===v;
+  const pop=(v,knop,inhoud,cls='')=>`<div class="edpop ${cls} ${aan(v)?'open':''}" data-v="${v}">${knop}<div class="edmenu" id="edm-${v}">${inhoud}</div></div>`;
+  const popKnop=(v,cls,label,attr='')=>`<button type="button" class="btn ${cls} ${aan(v)?'on':''}" data-act="edMenu" data-v="${v}" aria-expanded="${aan(v)}" aria-controls="edm-${v}" ${attr}>${label}</button>`;
+  const pov=`<select data-bind="chapters:${id}:pov"><option value="">Geen perspectief</option>${S.characters.map(c=>`<option value="${esc(c.id)}" ${c.id===sel.pov?'selected':''}>${esc(c.name||'Naamloos')}</option>`).join('')}</select>`;
+  const doel=x=>`<input ${x} class="goal-in" type="number" min="0" step="500" inputmode="numeric" value="${sel.goal||''}" placeholder="woorden" data-bind="chapters:${id}:goal">`;
+  const AI=aiOn()?[['aiOpen','Wat nu?','Wat schrijf ik hierna?',`data-from="${id}"`],['checkOpen','Controleer','Consistentiecheck met je kaarten en vorige hoofdstukken',''],['tcOpen','Taalcheck','Spelling, grammatica en tikfouten','']]:[];
+  const ai=!AI.length?'':`<span class="ai3">${AI.map(([a,l,u,x])=>`<button class="btn ai" data-act="${a}" ${x} title="${u}">${l}</button>`).join('')}</span>`
+    +pop('ai',popKnop('ai','ai','AI-hulp <span aria-hidden="true">▾</span>'),AI.map(([a,l,u,x])=>`<button type="button" data-act="${a}" ${x}><span class="mlab">${l}<small>${u}</small></span></button>`).join(''),'ai1');
+  const naslag=`<button class="btn ${rw?'on':''}" data-act="refToggle" aria-pressed="${!!rw}" title="Personages, wereld, plot, ideeën of een ander hoofdstuk naast je tekst"><span class="lng">${rw?'Verberg naslag':'Naslag'}</span><span class="krt">Naslag</span></button>`;
+  // In de focusmodus is er plaats genoeg: sessie en sprint staan dan gewoon in de balk.
+  if(focus) return `<div class="edtools"><span class="spacer"></span>${ai}${naslag}
+        <button class="btn" data-act="session" id="sessBtn">Start sessie</button>
+        <button class="btn" data-act="sprint" id="sprintBtn">${SPRINT_LBL()}</button>
+        <button class="btn" data-act="focus"><span>Focus uit<span class="lng esc"> (Esc)</span></span></button></div>`;
+  const herschrijf=!hasVersions(sel)&&(sel.text||'').trim();
+  const menu=menuKnop('moveCh','up','Naar voren',`data-d="-1" ${i===0?'disabled':''}`)
+    +menuKnop('moveCh','down','Naar achteren',`data-d="1" ${i===S.chapters.length-1?'disabled':''}`)
+    +menuKnop('addChAfter','plus','Nieuw hoofdstuk hierna')+'<hr>'
+    +(herschrijf?menuKnop('rwStart','pen','Herschrijf van nul','data-m="blank" title="Begin met een leeg blad, met je huidige tekst ernaast als referentie"')
+      +menuKnop('rwStart','copy','Bewerk een kopie','data-m="copy" title="Werk verder in een kopie, met je huidige tekst ernaast om op terug te vallen"')+'<hr>':'')
+    +`<div class="mvel"><label class="f-pov"><span class="ico" aria-hidden="true">${MI.eye}</span><span class="mlab">Perspectief</span>${pov}</label><label class="f-doel"><span class="ico" aria-hidden="true">${MI.goal}</span><span class="mlab">Woorddoel</span>${doel('')}</label><hr></div>`
+    +menuKnop('session','play','Start sessie','id="sessBtn"')+menuKnop('sprint',S.sprint?'stop':'timer',SPRINT_LBL(),'id="sprintBtn"')+'<hr>'
+    +menuKnop('delCh','del','Verwijder hoofdstuk','class="rood" data-confirm="Zeker? Klik opnieuw"');
+  return `<div class="edtools">
+        <select class="f-fase" aria-label="Fase" title="Fase van dit hoofdstuk" data-bind="chapters:${id}:status" data-rerender>${CH_STATUS.map(s=>`<option ${s===(sel.status||'Idee')?'selected':''}>${s}</option>`).join('')}</select>
+        <label class="f-pov" title="Vertelperspectief: door wiens ogen lees je mee?"><span class="lng">Perspectief</span>${pov.replace('<select','<select aria-label="Vertelperspectief"')}</label>
+        <label class="f-doel" for="chgoal">Doel ${doel('id="chgoal"')}</label>
+        <span class="spacer"></span>
+        ${ai}${naslag}
+        <button class="btn" data-act="focus" title="Alleen je tekst, zonder de rest"><span class="lng">Focusmodus</span><span class="krt">Focus</span></button>
+        ${pop('meer',popKnop('meer','icon',`<span class="ico" aria-hidden="true">${ICON_MORE}</span>`,'aria-label="Meer: hoofdstuk verplaatsen, herschrijven, sessie, sprint, verwijderen" title="Meer"'),menu)}
+      </div>`;
+}
+// Past de balk niet in één rij, dan worden eerst de woorden korter en verhuizen daarna dingen naar een menu. De eerste indeling die past, wint.
+const FIT=['','kort','kort doel','kort ai','kort doel ai','kort doel ai pov','kort doel ai pov rij2'];
+let toolsW=-1;
+function fitTools(){
+  const t=$('.edtools');
+  if(t&&isPhone()) t.dataset.fit='';
+  else if(t){ toolsW=t.clientWidth; FIT.some(k=>{ t.dataset.fit=k; return t.lastElementChild.getBoundingClientRect().right<=t.getBoundingClientRect().right+.5; }); }
+  if(S.edMenu&&(!t||isPhone()||!t.querySelector(`.edpop[data-v="${S.edMenu}"]`)?.offsetWidth)) edMenu(null); // de knop van het open menu is er niet meer
+}
+const toolsObs=typeof ResizeObserver==='function'?new ResizeObserver(()=>{ const t=$('.edtools'); if(t&&t.clientWidth!==toolsW) fitTools(); }):null;
+function watchTools(){ if(!toolsObs) return; toolsObs.disconnect(); const t=$('.edtools'); if(t) toolsObs.observe(t); }
+function edMenu(v,terug){
+  const was=S.edMenu; S.edMenu=v||null;
+  document.querySelectorAll('.edpop').forEach(p=>{ const on=p.dataset.v===S.edMenu, b=p.firstElementChild;
+    p.classList.toggle('open',on); b.classList.toggle('on',on); b.setAttribute('aria-expanded',String(on));
+    if(terug&&p.dataset.v===was) b.focus(); });
+}
+// Gsm: het paneel met knoppen, onder ⋯ bovenaan het scherm.
+function showTools(on){
+  S.msTools=!!on; const ms=$('.ms'), b=$('.mback [data-act="msTools"]'); if(!ms||!b) return;
+  ms.classList.toggle('tools',S.msTools); b.textContent=on?'✕':'⋯'; b.title=on?'Knoppen verbergen':'Meer knoppen';
+  b.setAttribute('aria-label',on?'Knoppen verbergen':'Meer knoppen: fase, perspectief, doel, sessie, sprint…'); b.setAttribute('aria-expanded',String(S.msTools));
+}
+const SPRINT_LBL=()=>S.sprint?'Stop sprint':'Sprint van 25 min';
+// Sessie en sprint: de knop zegt wat een klik nu doet. In het menu heeft hij ook een pictogram.
+function runKnop(id,label,icon){
+  const b=$(id); if(!b) return; const l=b.querySelector('.mlab');
+  if(l){ l.textContent=label; b.querySelector('.ico').innerHTML=MI[icon]; } else if(b.textContent!==label){ b.textContent=label; fitTools(); }
+}
+
 /* ---------- manuscript ---------- */
 function vManuscript(){
   const chs=S.chapters;
@@ -1529,28 +1691,9 @@ function vManuscript(){
       <div class="mback mobonly">
         <button class="btn ghost" data-act="msList">‹ Hoofdstukken</button>
         <span class="mbtitle">${i+1}. ${esc(sel.title||'Zonder titel')}</span>
-        <button class="btn ghost icon" data-act="msTools" aria-expanded="${!!S.msTools}" aria-label="${S.msTools?'Knoppen verbergen':'Meer knoppen: fase, perspectief, doel, sessie, sprint…'}" title="${S.msTools?'Knoppen verbergen':'Meer knoppen'}">${S.msTools?'✕':'⋯'}</button>
+        <button class="btn ghost icon" data-act="msTools"></button>
       </div>
-      <div class="edtools">
-        <span class="meta row">
-          <select aria-label="Fase" data-bind="chapters:${esc(sel.id)}:status" data-rerender>${CH_STATUS.map(s=>`<option ${s===(sel.status||'Idee')?'selected':''}>${s}</option>`).join('')}</select>
-          <select aria-label="Vertelperspectief" data-bind="chapters:${esc(sel.id)}:pov"><option value="">Geen perspectief</option>${S.characters.map(c=>`<option value="${esc(c.id)}" ${c.id===sel.pov?'selected':''}>Perspectief: ${esc(c.name||'Naamloos')}</option>`).join('')}</select>
-          <label for="chgoal">Doel <input id="chgoal" class="goal-in" type="number" min="0" step="500" inputmode="numeric" value="${goal||''}" placeholder="woorden" data-bind="chapters:${esc(sel.id)}:goal"></label>
-        </span>
-        <span class="spacer"></span>
-        <span class="meta row">
-          <button class="btn icon" data-act="moveCh" data-d="-1" ${i===0?'disabled':''} aria-label="Hoofdstuk naar voren" title="Naar voren">↑</button>
-          <button class="btn icon" data-act="moveCh" data-d="1" ${i===chs.length-1?'disabled':''} aria-label="Hoofdstuk naar achteren" title="Naar achteren">↓</button>
-          <button class="btn" data-act="addChAfter" title="Voeg een nieuw hoofdstuk in na dit hoofdstuk">+ Hierna</button>
-          <button class="btn danger" data-act="delCh" data-confirm="Zeker? Klik opnieuw">Verwijder</button>
-        </span>
-        ${aiOn()?`<button class="btn ai" data-act="aiOpen" data-from="${esc(sel.id)}" title="Wat schrijf ik hierna?">Wat nu?</button><button class="btn ai" data-act="checkOpen" title="Consistentiecheck">Controleer</button><button class="btn ai" data-act="tcOpen" title="Spelling, grammatica en tikfouten, zonder je tekst te herschrijven">Taalcheck</button>`:''}
-        <button class="btn ${rw?'on':''}" data-act="refToggle" title="Personages, wereld, plot, ideeën of een ander hoofdstuk naast je tekst">${rw?'Verberg naslag':'Naslag'}</button>
-        ${!hasVersions(sel)&&(sel.text||'').trim()?`<button class="btn" data-act="rwStart" data-m="blank" title="Herschrijf van nul, met je huidige tekst ernaast als referentie">Herschrijf</button><button class="btn" data-act="rwStart" data-m="copy" title="Bewerk een kopie, met je huidige tekst ernaast om op terug te vallen">Bewerk kopie</button>`:''}
-        <button class="btn" data-act="session" id="sessBtn">Start sessie</button>
-        <button class="btn" data-act="sprint" id="sprintBtn">${S.sprint?'Stop sprint':'Sprint 25 min'}</button>
-        <button class="btn" data-act="focus">${document.body.classList.contains('focus')?'Focus uit (Esc)':'Focusmodus'}</button>
-      </div>
+      ${edToolsHtml(sel,i,rw)}
       <div class="sheet ${rw?'rw':''}">${rw?`<div class="rwgrid">${rwRefHtml(sel)}`:''}<div class="inner">
         <p class="eyebrow ms-head">Hoofdstuk ${i+1}${rw?' · je tekst':''}</p>
         ${rw?rwEditHtml(sel):''}
@@ -1563,8 +1706,8 @@ function vManuscript(){
         <div class="hlwrap"><div class="hlback" id="ch-hl" aria-hidden="true"></div><textarea class="prose grow" id="ch-text" aria-label="Tekst van het hoofdstuk" placeholder="${rw?'Herschrijf hier, in je eigen woorden. De vorige versie staat ernaast als referentie.':'Begin hier met schrijven…'}" spellcheck="true" data-bind="chapters:${esc(sel.id)}:text">${esc(sel.text)}</textarea></div>
       </div>${rw?'</div>':''}
         <div class="edfoot">
-          <span><b id="lw">${nf(sel.words)}</b> woorden${goal?` van ${nf(goal)}`:''}</span>
-          ${goal?`<span class="meter ${sel.words>=goal?'ok':''}" id="lgm"><i style="width:${Math.min(100,(sel.words||0)/goal*100)}%"></i></span>`:''}
+          <span><b id="lw">${nf(sel.words)}</b> woorden<span id="lwg">${goal?` van ${nf(goal)}`:''}</span></span>
+          <span class="meter ${goal&&sel.words>=goal?'ok':''}" id="lgm" ${goal?'':'hidden'}><i style="width:${goal?Math.min(100,(sel.words||0)/goal*100):0}%"></i></span>
           <span>≈ p. <b id="lp">${nf(Math.max(1,Math.ceil((sel.words||0)/WORDS_PER_PAGE)))}</b></span>
           <span>Boek <b id="lt">${nf(total)}</b></span>
           <span>Vandaag <b id="ltd">${nf(todayWords())}</b></span>
@@ -1810,7 +1953,8 @@ function liveChapter(c){
   const total=totalWords();
   const set=(id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
   set('lw',nf(c.words)); set('lp',nf(Math.max(1,Math.ceil((c.words||0)/WORDS_PER_PAGE)))); set('lt',nf(total)); set('ltd',nf(todayWords()));
-  const m=$('#lgm'); if(m&&c.goal){ m.firstElementChild.style.width=Math.min(100,c.words/c.goal*100)+'%'; m.classList.toggle('ok',c.words>=c.goal); }
+  const m=$('#lgm'); set('lwg',c.goal?` van ${nf(c.goal)}`:'');
+  if(m){ m.hidden=!c.goal; if(c.goal){ m.firstElementChild.style.width=Math.min(100,(c.words||0)/c.goal*100)+'%'; m.classList.toggle('ok',c.words>=c.goal); } }
   document.querySelectorAll(`[data-chw="${CSS.escape(c.id)}"]`).forEach(e=>e.textContent=nf(c.words));
   tickSprint();
 }
@@ -1855,13 +1999,13 @@ function toggleSprint(){
   if(S.sprint){ endSprint(false); return; }
   S.sprint={end:Date.now()+25*60000,start:todayWords()};
   sprintTimer=setInterval(tickSprint,1000); tickSprint();
-  const b=$('#sprintBtn'); if(b) b.textContent='Stop sprint';
+  runKnop('#sprintBtn',SPRINT_LBL(),'stop');
 }
 function endSprint(done){
   const n=todayWords()-(S.sprint?.start||0);
   clearInterval(sprintTimer); sprintTimer=null; S.sprint=null;
   toast(done?`Sprint klaar: ${nf(Math.max(0,n))} woorden in 25 minuten.`:`Sprint gestopt: ${nf(Math.max(0,n))} woorden.`);
-  const b=$('#sprintBtn'); if(b) b.textContent='Sprint 25 min';
+  runKnop('#sprintBtn',SPRINT_LBL(),'timer');
   const e=$('#sprint'); if(e) e.textContent='';
 }
 function tickSprint(){
@@ -2606,7 +2750,7 @@ function refreshSessionUi(){
   if(box) box.innerHTML=!s?`<button class="btn" data-act="session">Start schrijfsessie</button>`
     :s.end?`<span>Sessie gestopt · ${nf(s.words)} woorden</span><button class="btn primary sm" data-act="session">Sessie afronden</button>`
     :`<span class="sessclock"></span><button class="btn sm" data-act="session">Stop sessie</button>`;
-  const btn=$('#sessBtn'); if(btn) btn.textContent=!s?'Start sessie':s.end?'Sessie afronden':'Stop sessie';
+  runKnop('#sessBtn',!s?'Start sessie':s.end?'Sessie afronden':'Stop sessie',s?'stop':'play');
   if(!s||s.end) document.querySelectorAll('#main .sessclock').forEach(e=>e.textContent='');
   tickSession();
 }
@@ -3881,16 +4025,18 @@ function countToday(n){
 }
 function armed(a){
   if(a.dataset.armed) return true;
-  a.dataset.armed='1'; const t=a.textContent; a.textContent=a.dataset.confirm||'Klik opnieuw om te bevestigen'; a.classList.add('armed');
-  setTimeout(()=>{ if(a.isConnected&&a.dataset.armed){ delete a.dataset.armed; a.textContent=t; a.classList.remove('armed'); } },3500);
+  const l=a.querySelector('.mlab')||a;
+  a.dataset.armed='1'; const t=l.textContent; l.textContent=a.dataset.confirm||'Klik opnieuw om te bevestigen'; a.classList.add('armed');
+  setTimeout(()=>{ if(a.isConnected&&a.dataset.armed){ delete a.dataset.armed; l.textContent=t; a.classList.remove('armed'); } },3500);
   return false;
 }
 
 /* ================= acties ================= */
+// Het schrijfscherm op de gsm heeft een eigen stap in de geschiedenis (voor de terugknop); die ruimen we op.
+function msLeave(){ if(!S.msWrite) return; S.msWrite=false; S.msTools=false; if(history.state&&history.state.sk==='write') history.back(); }
 function go(v){
   closeMobPanels();
-  // Het schrijfscherm op de gsm heeft een eigen stap in de geschiedenis (voor de terugknop); die ruimen we op.
-  if(S.msWrite){ S.msWrite=false; S.msTools=false; if(history.state&&history.state.sk==='write') history.back(); }
+  msLeave();
   S.view=v; prefs.view=v; savePrefs(); render(); scrollTo(0,0);
 }
 /* ---------- gsm: menu, "Meer" en het schrijfscherm ---------- */
@@ -3910,14 +4056,32 @@ document.addEventListener('click',e=>{
   if(a||!e.target.closest('.sidefoot,.navmore')) closeMobPanels();
 });
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.body.matches('.mob-menu-open,.nav-more-open')) closeMobPanels(); });
-function msOpenList(){ S.msWrite=false; S.msTools=false; renderMain(); scrollTo(0,0); }
+// Terug naar de lijst sluit ook de focusmodus: die verbergt de lijst, dus anders bleef het scherm leeg.
+function msOpenList(){ S.msWrite=false; S.msTools=false; document.body.classList.remove('focus'); renderMain(); scrollTo(0,0); }
+/* ---------- menu's in de knoppenbalk ---------- */
+const ED_BLIJFT=['moveCh','delCh']; // hierna blijft het menu open: verplaatsen doe je vaak meermaals, verwijderen vraagt een tweede klik
+// Een tik naast het menu sluit het. Op een iPad geeft een tik op een lege plek geen "click", vandaar pointerdown.
+document.addEventListener('pointerdown',e=>{ if(S.edMenu&&!e.target.closest('.edpop.open')) edMenu(null); });
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-act]'), act=a&&!a.disabled?a.dataset.act:'';
+  if(S.edMenu&&act!=='edMenu'&&(!e.target.closest('.edmenu')||(act&&!ED_BLIJFT.includes(act)))) edMenu(null);
+  if(S.msTools&&act&&e.target.closest('.edtools')&&!ED_BLIJFT.includes(act)&&isPhone()) showTools(false);
+});
+$('#main').addEventListener('focusout',e=>{ if(S.edMenu&&e.relatedTarget&&e.target.closest('.edpop.open')&&!e.relatedTarget.closest('.edpop.open')) edMenu(null); });
+$('#main').addEventListener('keydown',e=>{
+  const p=e.target.closest('.edpop'); if(!p||isPhone()||!/^(ArrowDown|ArrowUp|Home|End)$/.test(e.key)||e.target.matches('input,select')) return;
+  if(!p.classList.contains('open')){ if(e.key!=='ArrowDown') return; edMenu(p.dataset.v); }
+  const xs=[...p.querySelectorAll('.edmenu button:not(:disabled)')], k=xs.indexOf(document.activeElement); e.preventDefault();
+  xs[e.key==='Home'?0:e.key==='End'?xs.length-1:e.key==='ArrowDown'?(k+1)%xs.length:(k<=0?xs.length:k)-1]?.focus();
+});
 addEventListener('popstate',()=>{ if(S.msWrite) msOpenList(); });
 const ACTS={
   nav:d=>go(d.v),
   mobMenu:(d,a)=>toggleMobPanel('mob-menu-open',a),
   navMore:(d,a)=>toggleMobPanel('nav-more-open',a),
   msList:()=>{ if(history.state&&history.state.sk==='write') history.back(); else msOpenList(); },
-  msTools:()=>{ S.msTools=!S.msTools; renderMain(); },
+  msTools:()=>showTools(!S.msTools),
+  edMenu:d=>edMenu(S.edMenu===d.v?null:d.v),
   beatOpen:(d,a)=>{
     const art=a.closest('.beat'); if(!art) return;
     S.openBeats=S.openBeats||new Set();
@@ -3959,9 +4123,11 @@ const ACTS={
   addCh:()=>addChapter(),
   moveCh:d=>moveChapter(Number(d.d)),
   delCh:(d,a)=>{ if(!armed(a)) return; const c=S.chapters.find(x=>x.id===S.sel.chapters); if(!c) return;
+    const i=S.chapters.indexOf(c);
     S.chapters=S.chapters.filter(x=>x!==c); removeDoc(P.col(S.activeId,'chapters')+'/'+c.id);
     const b=book(); (b.beats||[]).forEach(x=>{ if(x.chapterId===c.id) x.chapterId=''; }); saveBook(b,0);
-    S.sel.chapters=null; render(); },
+    S.edMenu=null; S.sel.chapters=(S.chapters[i]||S.chapters[i-1]||{}).id||null; msLeave(); render(); scrollTo(0,0);
+    toast(`“${cut(c.title||'Hoofdstuk zonder titel',60)}” verwijderd`); },
   focus:()=>{ document.body.classList.toggle('focus'); renderMain(); $('#ch-text')?.focus(); },
   sprint:()=>toggleSprint(),
   addEnt:d=>addEntity(d.kind),
@@ -4104,6 +4270,8 @@ function handleBind(el){
   const o=(S[kind]||[]).find(x=>x.id===id); if(!o) return;
   if(kind==='chapters'&&field==='text'){ onChapterText(o,v,el); }
   else { o[field]=v; if(kind==='chapters') o.updated=Date.now(); saveEnt(kind,o); }
+  // perspectief en woorddoel staan in de balk én in het menu ⋯: houd ze gelijk
+  if(kind==='chapters'&&(field==='goal'||field==='pov')){ document.querySelectorAll(`.edtools [data-bind="${CSS.escape(el.dataset.bind)}"]`).forEach(x=>{ if(x!==el) x.value=el.value; }); if(field==='goal') liveChapter(o); }
   const key=`${kind}:${id}:${field}`;
   document.querySelectorAll(`[data-lbl="${CSS.escape(key)}"]`).forEach(n=>n.textContent=v||(kind==='chapters'?'Zonder titel':'Naamloos'));
   if(field==='name') document.querySelectorAll(`[data-lbl-init="${CSS.escape(kind+':'+id)}"]`).forEach(n=>{ if(!n.querySelector('img')) n.textContent=initial(v); });
@@ -4151,6 +4319,8 @@ document.addEventListener('keydown',e=>{
   if(e.key!=='Escape') return;
   if(!$('#lightbox').hidden){ closeLightbox(); return; }
   if(!$('#modal').hidden){ closeModal(); return; }
+  if(S.edMenu){ edMenu(null,true); return; }
+  if(S.msTools&&isPhone()){ showTools(false); return; }
   if(document.body.classList.contains('focus')){ document.body.classList.remove('focus'); renderMain(); }
 });
 
@@ -4314,7 +4484,7 @@ ACTS.mkShow=d=>{
 };
 
 let growT=null;
-const regrow=()=>{ document.querySelectorAll('#main textarea.grow').forEach(grow); hlRender(); };
+const regrow=()=>{ fitTools(); document.querySelectorAll('#main textarea.grow').forEach(grow); hlRender(); };
 addEventListener('resize',()=>{ clearTimeout(growT); growT=setTimeout(regrow,120); });
 document.fonts?.ready.then(regrow);
 if(prefs.navMini) document.body.classList.add('navmini');
