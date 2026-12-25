@@ -5,7 +5,7 @@ Schrijfkamer is een app om boeken te plannen en te schrijven: manuscript per hoo
 - **Taal met de gebruiker:** altijd Nederlands. De UI is ook Nederlands.
 - **Toon:** Robin wil een adviseur, geen ja-knikker. Benoem fouten en risico's eerst, zonder loze lof, en geef zekerheid aan met [Certain], [Likely] of [Guessing].
 - **Repository:** `robinbollens-commits/schrijfkamer` (openbaar, nodig voor de auto-update).
-- **Huidige release:** 1.11.0. Account-sync via Firebase staat aan; er is een Android-app, en op iPhone/iPad werkt de webversie als app op het beginscherm.
+- **Huidige release:** 1.11.1. Account-sync via Firebase staat aan; er is een Android-app, en op iPhone/iPad werkt de webversie als app op het beginscherm.
 
 ## Stand van zaken
 
@@ -175,15 +175,15 @@ Schrijfkamer is een app om boeken te plannen en te schrijven: manuscript per hoo
 
 **1.11.0: de knoppenbalk bij Manuscript staat in één rij.** Robin keurde eerst een schets goed. Vroeger stonden er tot 16 knoppen en velden, in 2 tot 4 rijen. Op een liggende iPad zie je nu 9 regels tekst in plaats van 6 à 7.
 
-- **Indeling** (`edToolsHtml`): fase, perspectief, doel, de AI-knoppen, Naslag, Focusmodus en ⋯.
-  - In het menu achter ⋯ staan: naar voren, naar achteren, nieuw hoofdstuk hierna, herschrijf van nul, bewerk een kopie, sessie, sprint en verwijderen.
+- **Indeling** (`edToolsHtml`): fase, perspectief, doel, de AI-knoppen, Naslag, Herschrijf (sinds 1.11.1), Focusmodus en ⋯.
+  - In het menu achter ⋯ staan: naar voren, naar achteren, nieuw hoofdstuk hierna, sessie, sprint en verwijderen.
   - In de focusmodus staan sessie en sprint gewoon in de balk en is er geen ⋯.
 - **Passend maken:** `fitTools()` probeert de indelingen in `FIT` van ruim naar krap en zet de eerste die past in `data-fit`. De CSS beslist per woord wat er gebeurt:
-  - `kort`: kortere woorden. `doel` en `pov`: het veld verhuist naar ⋯. `ai`: de AI-knoppen worden één knop "AI-hulp ▾".
+  - `kort`: kortere woorden. `doel` en `pov`: het veld verhuist naar ⋯. `ai`: de AI-knoppen worden één knop "AI-hulp ▾". `her`: herschrijven verhuist als laatste naar ⋯.
   - `rij2` is een noodoplossing voor een kolom onder ongeveer 430 px.
   - Doel en perspectief staan daardoor twee keer in de pagina (balk en menu). `handleBind` houdt ze gelijk.
   - Voeg je een knop toe, kijk dan op alle breedtes. Wat uit de balk verdwijnt, moet in een menu staan.
-- **Menu's:** `edMenu(v)` opent en sluit zonder het scherm opnieuw te tekenen (`S.edMenu`: `'meer'`, `'ai'` of `null`).
+- **Menu's:** `edMenu(v)` opent en sluit zonder het scherm opnieuw te tekenen (`S.edMenu`: `'meer'`, `'her'`, `'ai'` of `null`).
   - Na een keuze gaat het menu dicht, behalve na de acties in `ED_BLIJFT` (verplaatsen en verwijderen).
   - Een tik ernaast sluit het via `pointerdown`, want op een iPad geeft een tik op een lege plek geen `click`.
   - Escape sluit eerst het menu, dan het paneel op de gsm, dan de focusmodus.
@@ -194,6 +194,18 @@ Schrijfkamer is een app om boeken te plannen en te schrijven: manuscript per hoo
   - `soft()` wacht tot een ingedrukte knop is losgelaten. Anders verving het opslaan de knop onder je vinger en ging de klik verloren, bijvoorbeeld bij snel verplaatsen.
 - **Valkuil:** kent een browser `:has()` niet, dan vervalt de hele CSS-regel. Zet `:has()` dus altijd in een eigen regel.
 - **Getest:** elke kolombreedte van 340 tot 1500 px, met en zonder AI, met naslag en met een heel lange naam. Verder muis, toetsenbord, de gsm-indeling, de contrasten in alle thema's, de echte Electron-app en de Android-app in de emulator (met de echte terugknop). Niet getest op een echte gsm of iPad.
+
+**1.11.1: "Herschrijf ▾" staat weer in de balk, in elk hoofdstuk.** Robin miste de knop twee dagen na 1.11.0. Hij zat toen achter ⋯, en in een hoofdstuk dat al versies had, was hij nergens te vinden (dat laatste was vóór 1.11.0 ook al zo).
+
+- **Les:** Robin gebruikt deze knop bij elk hoofdstuk. Haal hem niet meer uit het zicht. Verhuist er ooit nog een knop die Robin gebruikt naar een menu, zeg dat dan apart in woorden; in de schets van 1.11.0 stond het erbij, maar dat bleek niet genoeg.
+- **Altijd op dezelfde plaats**, ook met versies en op een leeg blad (dan volgt een melding). Een knop die soms verdwijnt, ga je zoeken.
+- **Een menu met twee keuzes**, "Herschrijf van nul" en "Bewerk een kopie". Er is bewust geen directe knop: één verkeerde klik zou het blad leegmaken in een hoofdstuk waar Robin net aan schrijft.
+- **`rwStart` met versies:**
+  - De huidige tekst wordt "Versie n" en komt links; de naslag springt naar het tabblad Tekst.
+  - Staat precies die tekst al bij de versies, dan komt er geen dubbele bij.
+  - `rwBase` wordt leeg bij een leeg blad, anders klopt "gebaseerd op …" niet.
+- **Smal venster:** de knop verhuist pas naar ⋯ (`.mher`) onder een kolom van ongeveer 545 px met AI, of 445 px zonder AI. De AI-knoppen gaan daardoor vroeger samen in "AI-hulp ▾": al in het standaardvenster van 1360 px.
+- **Getest:** zoals 1.11.0, plus alle toestanden van een hoofdstuk (zonder versies, met versies, leeg), terugzetten, en bewaren na herstart in de echte Electron-app. Niet opnieuw getest in de Android-emulator, en niet op een echte gsm of iPad.
 
 **Waarschuwingen:**
 

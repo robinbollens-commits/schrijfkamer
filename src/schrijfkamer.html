@@ -216,7 +216,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pencil);
 @media (min-width:901px) and (max-width:1640px){ .chlist>.row .lbl{display:none} }
 .chsum{font-size:12.5px;color:var(--muted);padding:8px;border-top:1px solid var(--line)}
 /* De knoppenbalk boven je tekst staat in één rij. fitTools() zet in data-fit wat daarvoor korter moet of verhuist:
-   kort = kortere woorden, doel = woorddoel in ⋯, ai = de AI-knoppen samen, pov = perspectief in ⋯, rij2 = in een heel smal venster toch twee rijen. */
+   kort = kortere woorden, doel = woorddoel in ⋯, ai = de AI-knoppen samen, pov = perspectief in ⋯, her = herschrijven in ⋯, rij2 = in een heel smal venster toch twee rijen. */
 .edtools{display:flex;gap:8px;align-items:center;margin-bottom:12px}
 .edtools>*{flex:none}
 .edtools>.spacer{flex:1 1 0}
@@ -227,21 +227,23 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pencil);
 .edtools>.f-pov select{flex:0 1 auto;min-width:0}
 .edtools>.f-pov:has(option[value=""]:checked){min-width:112px}
 .edtools>.f-pov:has(option[value=""]:checked) .lng{display:none}
-.edtools .krt,.edtools>.ai1,.edmenu .mvel,.edmenu .mvel .f-pov{display:none}
+.edtools .krt,.edtools>.ai1,.edmenu .mvel,.edmenu .mvel .f-pov,.edmenu .mher{display:none}
 .edtools>.ai3{display:flex;gap:8px}
 .edtools[data-fit~="kort"] .lng{display:none}
 .edtools[data-fit~="kort"] .krt{display:inline}
 .edtools[data-fit~="kort"]>.f-pov{min-width:112px}
-.edtools[data-fit~="doel"]>.f-doel,.edtools[data-fit~="pov"]>.f-pov,.edtools[data-fit~="ai"]>.ai3{display:none}
+.edtools[data-fit~="doel"]>.f-doel,.edtools[data-fit~="pov"]>.f-pov,.edtools[data-fit~="ai"]>.ai3,.edtools[data-fit~="her"]>.her1{display:none}
 .edtools[data-fit~="ai"]>.ai1{display:block}
 .edtools[data-fit~="doel"] .mvel{display:grid}
 .edtools[data-fit~="pov"] .mvel .f-pov{display:flex}
+.edtools[data-fit~="her"] .mher{display:contents}
 .edtools[data-fit~="rij2"]{flex-wrap:wrap}
-/* het menu onder een knop in de balk: ⋯ en AI-hulp */
+/* het menu onder een knop in de balk: Herschrijf, AI-hulp en ⋯ */
 .edpop{position:relative}
 .edpop>.btn .ico{width:18px;height:18px}
 .edmenu{display:none;position:absolute;z-index:40;top:calc(100% + 8px);right:0;width:274px;padding:6px;
   background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 44px var(--shade)}
+.her1>.edmenu{width:318px}
 .edpop.open>.edmenu{display:grid}
 .edmenu button,.edmenu label{display:flex;align-items:center;gap:11px;width:100%;min-width:0;min-height:37px;padding:7px 10px;border:0;border-radius:7px;
   background:transparent;color:var(--ink);font-size:14px;line-height:1.3;text-align:left}
@@ -839,7 +841,8 @@ body.focus .bannerwrap{display:none}
   /* de knop ⋯ staat hier bovenaan het scherm en opent een paneel; het menu van de balk staat gewoon open in dat paneel */
   .ms:not(.tools) .edtools{display:none}
   .edtools{flex-wrap:wrap;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
-  .edtools>.spacer,.edpop>.btn,.edmenu hr{display:none}
+  .edtools>.spacer,.edtools>.her1,.edpop>.btn,.edmenu hr{display:none}
+  .edmenu .mher{display:contents}
   .edtools>.f-fase{order:-3;flex:1 1 120px}
   .edtools>.f-doel{order:-2}
   .edtools>.f-pov{order:-1;flex:1 1 100%}
@@ -1601,7 +1604,7 @@ function vOverzicht(){
 }
 
 /* ---------- de knoppenbalk boven je tekst ---------- */
-// Altijd één rij. Wat je elke dag gebruikt staat in de balk, de rest in het menu achter ⋯ (S.edMenu: 'meer', 'ai' of null).
+// Altijd één rij. Wat je elke dag gebruikt staat in de balk, de rest in het menu achter ⋯ (S.edMenu: 'meer', 'her', 'ai' of null).
 // Op de gsm zit de hele balk in een paneel achter ⋯ bovenaan het scherm (S.msTools) en staat het menu daar open.
 const menuKnop=(act,icon,label,attr='')=>`<button type="button" data-act="${act}" ${attr}><span class="ico" aria-hidden="true">${MI[icon]}</span><span class="mlab">${label}</span></button>`;
 function edToolsHtml(sel,i,rw){
@@ -1614,17 +1617,18 @@ function edToolsHtml(sel,i,rw){
   const ai=!AI.length?'':`<span class="ai3">${AI.map(([a,l,u,x])=>`<button class="btn ai" data-act="${a}" ${x} title="${u}">${l}</button>`).join('')}</span>`
     +pop('ai',popKnop('ai','ai','AI-hulp <span aria-hidden="true">▾</span>'),AI.map(([a,l,u,x])=>`<button type="button" data-act="${a}" ${x}><span class="mlab">${l}<small>${u}</small></span></button>`).join(''),'ai1');
   const naslag=`<button class="btn ${rw?'on':''}" data-act="refToggle" aria-pressed="${!!rw}" title="Personages, wereld, plot, ideeën of een ander hoofdstuk naast je tekst"><span class="lng">${rw?'Verberg naslag':'Naslag'}</span><span class="krt">Naslag</span></button>`;
+  // Herschrijven staat in elk hoofdstuk op dezelfde plaats, ook als er al versies zijn of als het blad nog leeg is: een knop die soms verdwijnt, ga je zoeken.
+  const RW=[['blank','pen','Herschrijf van nul','Leeg blad, met je huidige tekst ernaast'],['copy','copy','Bewerk een kopie','Werk verder, met je huidige tekst ernaast']];
+  const her=pop('her',popKnop('her','','Herschrijf <span aria-hidden="true">▾</span>','title="Herschrijf dit hoofdstuk, met je huidige tekst ernaast"'),RW.map(([m,ic,l,u])=>menuKnop('rwStart',ic,`${l}<small>${u}</small>`,`data-m="${m}"`)).join(''),'her1');
   // In de focusmodus is er plaats genoeg: sessie en sprint staan dan gewoon in de balk.
   if(focus) return `<div class="edtools"><span class="spacer"></span>${ai}${naslag}
         <button class="btn" data-act="session" id="sessBtn">Start sessie</button>
         <button class="btn" data-act="sprint" id="sprintBtn">${SPRINT_LBL()}</button>
         <button class="btn" data-act="focus"><span>Focus uit<span class="lng esc"> (Esc)</span></span></button></div>`;
-  const herschrijf=!hasVersions(sel)&&(sel.text||'').trim();
   const menu=menuKnop('moveCh','up','Naar voren',`data-d="-1" ${i===0?'disabled':''}`)
     +menuKnop('moveCh','down','Naar achteren',`data-d="1" ${i===S.chapters.length-1?'disabled':''}`)
     +menuKnop('addChAfter','plus','Nieuw hoofdstuk hierna')+'<hr>'
-    +(herschrijf?menuKnop('rwStart','pen','Herschrijf van nul','data-m="blank" title="Begin met een leeg blad, met je huidige tekst ernaast als referentie"')
-      +menuKnop('rwStart','copy','Bewerk een kopie','data-m="copy" title="Werk verder in een kopie, met je huidige tekst ernaast om op terug te vallen"')+'<hr>':'')
+    +`<div class="mher">${RW.map(([m,ic,l,u])=>menuKnop('rwStart',ic,l,`data-m="${m}" title="${u}"`)).join('')}<hr></div>`
     +`<div class="mvel"><label class="f-pov"><span class="ico" aria-hidden="true">${MI.eye}</span><span class="mlab">Perspectief</span>${pov}</label><label class="f-doel"><span class="ico" aria-hidden="true">${MI.goal}</span><span class="mlab">Woorddoel</span>${doel('')}</label><hr></div>`
     +menuKnop('session','play','Start sessie','id="sessBtn"')+menuKnop('sprint',S.sprint?'stop':'timer',SPRINT_LBL(),'id="sprintBtn"')+'<hr>'
     +menuKnop('delCh','del','Verwijder hoofdstuk','class="rood" data-confirm="Zeker? Klik opnieuw"');
@@ -1633,13 +1637,13 @@ function edToolsHtml(sel,i,rw){
         <label class="f-pov" title="Vertelperspectief: door wiens ogen lees je mee?"><span class="lng">Perspectief</span>${pov.replace('<select','<select aria-label="Vertelperspectief"')}</label>
         <label class="f-doel" for="chgoal">Doel ${doel('id="chgoal"')}</label>
         <span class="spacer"></span>
-        ${ai}${naslag}
+        ${ai}${naslag}${her}
         <button class="btn" data-act="focus" title="Alleen je tekst, zonder de rest"><span class="lng">Focusmodus</span><span class="krt">Focus</span></button>
-        ${pop('meer',popKnop('meer','icon',`<span class="ico" aria-hidden="true">${ICON_MORE}</span>`,'aria-label="Meer: hoofdstuk verplaatsen, herschrijven, sessie, sprint, verwijderen" title="Meer"'),menu)}
+        ${pop('meer',popKnop('meer','icon',`<span class="ico" aria-hidden="true">${ICON_MORE}</span>`,'aria-label="Meer: hoofdstuk verplaatsen, nieuw hoofdstuk, sessie, sprint, verwijderen" title="Meer"'),menu)}
       </div>`;
 }
 // Past de balk niet in één rij, dan worden eerst de woorden korter en verhuizen daarna dingen naar een menu. De eerste indeling die past, wint.
-const FIT=['','kort','kort doel','kort ai','kort doel ai','kort doel ai pov','kort doel ai pov rij2'];
+const FIT=['','kort','kort doel','kort ai','kort doel ai','kort doel ai pov','kort doel ai pov her','kort doel ai pov her rij2'];
 let toolsW=-1;
 function fitTools(){
   const t=$('.edtools');
@@ -1889,13 +1893,16 @@ function addVersion(c,text,label){
   if(size>700000){ toast('Er passen geen versies meer bij dit hoofdstuk. Verwijder eerst een oude versie.'); return null; }
   c.versions=[...(c.versions||[]),v]; return v;
 }
+// Herschrijven: je huidige tekst wordt een versie en komt ernaast. 'blank' = verder op een leeg blad, 'copy' = verder in dezelfde tekst.
 function rwStart(mode){
-  const c=rwChapter(); if(!c||!(c.text||'').trim()) return;
-  const v=addVersion(c,c.text,hasVersions(c)?`Versie ${c.versions.length+1}`:'Origineel'); if(!v) return;
-  c.rwRef=v.id;
+  const c=rwChapter(); if(!c) return;
+  if(!(c.text||'').trim()){ toast('Er staat nog geen tekst om te herschrijven.'); return; }
+  // Is precies deze tekst al als versie bewaard, dan komt er geen dubbele bij.
+  const v=(c.versions||[]).find(x=>x.text===c.text)||addVersion(c,c.text,hasVersions(c)?`Versie ${c.versions.length+1}`:'Origineel'); if(!v) return;
+  c.rwRef=v.id; c.rwBase=mode==='blank'?null:v.id;
   if(mode==='blank'){ c.text=''; c.words=0; }
-  c.updated=Date.now(); saveEnt('chapters',c,0); prefs.rwShow=true; savePrefs(); renderMain(); $('#ch-text')?.focus();
-  toast(mode==='blank'?`“${v.label}” staat ernaast. Je begint met een leeg blad.`:`“${v.label}” staat ernaast. Je bewerkt een kopie.`);
+  c.updated=Date.now(); saveEnt('chapters',c,0); prefs.rwShow=true; prefs.refTab='tekst'; savePrefs(); renderMain(); $('#ch-text')?.focus();
+  toast(`Je tekst is bewaard als “${v.label}” en staat ernaast. ${mode==='blank'?'Je begint met een leeg blad.':'Je bewerkt een kopie.'}`);
 }
 function rwSnap(){
   const c=rwChapter(); if(!c) return;
